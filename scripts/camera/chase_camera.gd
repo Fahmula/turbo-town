@@ -139,7 +139,13 @@ func handle_input(event: InputEvent) -> void:
 		_orbit_yaw -= rel.x * mouse_sensitivity
 		_orbit_pitch = clampf(_orbit_pitch - rel.y * mouse_sensitivity, -0.5, 1.1)
 		_orbit_idle = 0.0
-	elif input.event_pressed(event, "camera_cycle"):
+	elif input.event_pressed(event, "camera_cycle") and not (target is Roadster and event is InputEventJoypadButton):
+		mode = ((mode + 1) % Mode.size()) as Mode
+		_initialized = false
+	elif target is Roadster and input.event_pressed(event, "regroup") and event is InputEventJoypadButton \
+			and not input.is_split():
+		# (The roadster's RB is its boost: R3 changes the view. In
+		# split-screen R3 takes you to the other player.)
 		mode = ((mode + 1) % Mode.size()) as Mode
 		_initialized = false
 

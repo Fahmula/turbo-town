@@ -85,15 +85,15 @@ const HELI_HELP_TEXT := """[b]HELICOPTER[/b]
 const ROADSTER_HELP_TEXT := """[b]FLYING ROADSTER[/b]
 [color=#ffd54a]W / S[/color]   gas / brake + reverse
 [color=#ffd54a]A / D[/color]   steer     [color=#ffd54a]Space[/color]   handbrake
-[color=#ffd54a]Drive at a wall[/color]   up it goes! on to the roof,
-      even upside down under a ceiling
-[color=#ffd54a]Reverse off a wall[/color]   drive back down
-[color=#ffd54a]Shift[/color]   thrusters: take off and go up (hold)
+[color=#ffd54a]Shift by a wall[/color]   grab it and drive up it,
+      over the roof, under a ceiling
+[color=#ffd54a]R on a wall[/color]   let go     [color=#ffd54a]Reverse[/color]   back down
+[color=#ffd54a]Ctrl[/color]   BOOST! (the rear thrusters)
+[color=#ffd54a]Shift[/color]   thrusters: take off, go up (hold)
       let go and it stays at that height
 [color=#ffd54a]Flying[/color]   W forward, S down, A / D turn,
       Space + W/S flip, Space + A/D barrel roll
-[color=#ffd54a]R[/color]   help! back on the ground
-[color=#ffd54a]F[/color]   get out (on the ground)
+[color=#ffd54a]R[/color]   help!     [color=#ffd54a]F[/color]   get out (on the ground)
 [color=#ffd54a]V[/color]   garage     [color=#ffd54a]P[/color]   replay
 [color=#ffd54a]1 - 9 / Tab[/color]   teleport
 [color=#ffd54a]C[/color]   camera     [color=#ffd54a]Q[/color]   look back
@@ -129,6 +129,9 @@ var _prompt_label: Label
 var _prompt := ""
 var _temp_prompt := ""
 var _temp_prompt_time := 0.0
+## The flying roadster's "LB  Grab the wall" (Roadster.grab_prompt): over the
+## reminder prompts, under the real ones.
+var _grab_prompt := ""
 ## Last input came from a gamepad (prompts show its buttons).
 var using_pad := false
 ## The player's input (which device they use); null = watch every event.
@@ -438,10 +441,18 @@ func prompt_text() -> String:
 
 func _refresh_prompt() -> void:
 	var text := prompt_text()
+	var key := "B" if using_pad else "F"
+	var fade := clampf(_temp_prompt_time / 0.5, 0.0, 1.0)
+	if _prompt != "":
+		fade = 1.0
+	elif _grab_prompt != "":
+		text = _grab_prompt
+		key = "LB" if using_pad else "Shift"
+		fade = 1.0
 	_prompt_box.visible = text != ""
 	_prompt_label.text = text
-	_prompt_key.text = "B" if using_pad else "F"
-	_prompt_box.modulate.a = 1.0 if _prompt != "" else clampf(_temp_prompt_time / 0.5, 0.0, 1.0)
+	_prompt_key.text = key
+	_prompt_box.modulate.a = fade
 	# Re-centre on the anchor (the box grows with the text).
 	var w := _prompt_box.get_combined_minimum_size().x
 	_prompt_box.offset_left = -w * 0.5
@@ -549,6 +560,13 @@ func _process(dt: float) -> void:
 		_temp_prompt_time -= dt
 		if _temp_prompt_time <= 0.0:
 			_temp_prompt = ""
+		_refresh_prompt()
+
+	var grab := ""
+	if vehicle is Roadster and not on_foot and not passenger:
+		grab = (vehicle as Roadster).grab_prompt()
+	if grab != _grab_prompt:
+		_grab_prompt = grab
 		_refresh_prompt()
 
 	if vehicle == null or on_foot:

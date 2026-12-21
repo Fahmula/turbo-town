@@ -64,14 +64,16 @@ const CONTROLS_HELI := [
 	["Flying assists on/off", "T", ""],
 ]
 const CONTROLS_ROADSTER := [
-	["Drive up a wall", "Drive at it (W)", "Drive at it (RT)"],
-	["Drive back down", "Reverse (S)", "Reverse (LT)"],
+	["Grab a wall or ceiling (when it says)", "Shift", "LB"],
+	["Let go of the wall", "R", "Y"],
+	["Drive back down a wall", "Reverse (S)", "Reverse (LT)"],
+	["Boost: the rear thrusters", "Ctrl (hold)", "RB (hold)"],
 	["Thrusters: take off, go up", "Shift (hold)", "LB (hold)"],
 	["Fly forward / go down", "W / S", "RT / LT"],
 	["Turn", "A / D", "Left stick"],
-	["Flip", "Space + W / S", "A + RT / LT"],
-	["Barrel roll", "Space + A / D", "A + stick left / right"],
-	["Help! Back on the ground", "R", "Y"],
+	["Flip / barrel roll", "Space + W S / A D", "A + RT LT / stick"],
+	["Help! Flip upright / hover", "R", "Y"],
+	["Camera view", "C", "R3 (press right stick)"],
 	["Get out (on the ground)", "F", "B"],
 ]
 const CONTROLS_ANYWHERE := [
@@ -912,7 +914,7 @@ func _build_controls_roadster() -> Control:
 	p.add_child(col)
 	col.add_child(UiKit.page_title("FLYING ROADSTER", 44, UiKit.ACCENT, true))
 	_controls_grid(col, "FLYING ROADSTER (in the garage)", CONTROLS_ROADSTER)
-	var tip := UiKit.label("Drive at any wall and it climbs up, over the roof and even upside down under a ceiling.\nLet go of the thrusters and it stays at that height; land by going down onto the ground.", 20,
+	var tip := UiKit.label("Near a wall, press LB to grab it: up, over the roof and even upside down under a ceiling.\nY lets go; LB on the way down flies. Let go of LB and it stays at that height; land by going down.", 20,
 		Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
 	col.add_child(tip)
 	var back := _button(col, "BACK", _back)

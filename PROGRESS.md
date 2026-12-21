@@ -754,7 +754,7 @@ feel solid and safe, fill the sidewalks and are fun to interact with.
 - [ ] Ask for a ride: a pedestrian flags you down and gets in (taxi jobs)
 - [ ] Umbrellas or hurrying when it rains; fewer people at night
 
-## Flying roadster (branch `feat/flying-roadster`, not released)
+## Flying roadster (PR #29 merged, released in 1.9.0)
 
 The owner asked for the famous electric hypercar roadster that's promised to
 fly on cold-gas thrusters, for their son (2026-12-20, with reference photos,
@@ -800,13 +800,35 @@ Roadster", with an invented diamond badge.
 - [x] Tests: `--roadster` (54 checks: a tower, a canopy, a real city
       building, thrusters, the controls page), `--parts --vehicles=roadster`,
       `--seatsheet --vehicles=roadster`, look-dev shots by day and night
-- [ ] Owner review, then the son on the Deck: is climbing walls easy enough
-      to find, are the thrusters easy to fly, is it smooth at Medium?
+- [ ] The son on the Deck: are the thrusters easy to fly, is it smooth at
+      Medium?
+
+### Grab and boost (branch `feat/roadster-grab-boost`, 2026-12-21)
+The owner's and the son's first feedback (with photos of the back): grabbing
+a wall should be a button, not automatic; Y lets go; LB up high flies; and
+the row of thrusters in the tail should be a boost, "because that's how the
+real car works".
+- [x] Grab with LB: the HUD offers a wall or a ceiling in reach ("LB  Grab
+      the wall": ahead, farther the faster it goes, either side, overhead);
+      LB swoops onto it (from the ground, another wall or the air), or flips
+      straight up onto a ceiling overhead. Driving into a wall without LB is
+      just a bump. Once on a wall it still drives round corners by itself
+- [x] Y lets go of a wall or a ceiling: it drops off, turns upright on the way
+      down, and the thrusters brake the fall to land at a walk; LB on the way
+      down flies (the wall it left isn't offered again for a moment)
+- [x] Boost on RB / Ctrl: four round nozzles in the tail (model), white plumes
+      and mist out of them, a higher roar; 14 m/s² along the nose up to
+      80 m/s on wheels (~165 km/h after 2 s instead of 70), and faster flying.
+      In the roadster the gamepad's camera button is R3
+- [x] HUD prompt, help, controls page, get-in tip, README, ART_BIBLE
+- [x] Tests: `--roadster` 81 checks (adds the boost, the prompt, a side wall,
+      a ceiling grab, letting go with soft landings, letting go and flying)
+- [ ] The son on the Deck: is the grab prompt clear, is the boost fun?
 
 ### Ideas for later (not started)
 - [ ] Butterfly doors that open when you walk up (like the SUV's gull wings)
 - [ ] A "stunt city" corner: half-pipes, a tunnel to drive round the inside of
-- [ ] Thrusters as a boost on the ground (a burst of speed)
+- [ ] The downward nozzles in the diffuser from the photos (looks only)
 
 ## Backlog
 
@@ -995,3 +1017,4 @@ Roadster", with an invented diamond badge.
   and a fuel pump, jump ramps on the sea.
 - 2026-11-27 — Pedestrians (branch `feat/pedestrians-v2`): eight townspeople on the city's sidewalks and crossings; say hi, honk, stunts; kid-safe dodges and tumbles.
 - 2026-12-20 — Flying roadster (branch `feat/flying-roadster`): an electric hypercar that drives up walls and across ceilings, then flies away on its thrusters.
+- 2026-12-21 — Flying roadster grab and boost (branch `feat/roadster-grab-boost`): LB grabs a wall when the screen offers one, Y lets go with a soft landing, RB boosts on the tail thrusters.

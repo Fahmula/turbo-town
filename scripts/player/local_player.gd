@@ -410,7 +410,7 @@ func _on_pawn_changed(pawn: Node3D) -> void:
 	elif pawn is Boat and game.state == Game.State.DRIVING and ride == null:
 		hud.show_toast("Hold %s to go, %s to slide!" % (["RT", "A"] if hud.using_pad else ["W", "Space"]), 4.0)
 	elif pawn is Roadster and game.state == Game.State.DRIVING and ride == null:
-		hud.show_toast("Drive up a wall! %s to fly!" % ("LB" if hud.using_pad else "Shift"), 5.0)
+		hud.show_toast("%s by a wall: drive up it!  %s: boost!" % (["LB", "RB"] if hud.using_pad else ["Shift", "Ctrl"]), 5.0)
 	_note_ride(ride)
 	game.refresh_friends()
 
