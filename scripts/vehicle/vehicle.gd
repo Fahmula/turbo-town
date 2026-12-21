@@ -631,6 +631,19 @@ func filler_normal() -> Vector3:
 	return Vector3.RIGHT
 
 
+## Which way is "up" for it now: the world's up, except for a vehicle that
+## clings to walls and ceilings (Roadster), where it's the surface's. The
+## chase camera levels on it, stunts and "overturned" are judged by it.
+func surface_up() -> Vector3:
+	return Vector3.UP
+
+
+## Why the driver can't get out right now ("" = they can): Possession shows
+## it as a toast. (Planes and boats have their own rules there.)
+func exit_block_reason() -> String:
+	return ""
+
+
 ## Do the people in it show in the seats (SeatFigure)?
 func has_seats() -> bool:
 	return seat_hip != Vector3.ZERO

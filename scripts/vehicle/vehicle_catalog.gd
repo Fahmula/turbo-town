@@ -12,7 +12,7 @@ const ENTRIES := [
 		"id": "sports_car", "scene": "res://scenes/vehicles/sports_car.tscn",
 		"name": "Sports Car", "blurb": "Fast and nimble. Great for jumps and drifts!",
 		"speed": 5, "accel": 5, "handling": 5, "smash": 1,
-		"rims": "sport5", "tyres": "sport",
+		"rims": "blade6", "tyres": "sport",
 	},
 	{
 		"id": "sedan", "scene": "res://scenes/vehicles/sedan.tscn",
@@ -72,6 +72,14 @@ const ENTRIES := [
 		"name": "Electric Pickup", "blurb": "A steel wedge on wheels! Super quick, super tough, and super quiet.",
 		"speed": 4, "accel": 5, "handling": 3, "smash": 4,
 		"rims": "facet", "tyres": "allterrain",
+	},
+	{
+		# The flying roadster (Roadster): an electric hypercar whose fan holds
+		# it on walls and ceilings, with thrusters to lift off and fly.
+		"id": "roadster", "scene": "res://scenes/vehicles/roadster.tscn",
+		"name": "Flying Roadster", "blurb": "Drive up walls and across ceilings, then fly away on its thrusters!",
+		"speed": 5, "accel": 5, "handling": 5, "smash": 1,
+		"rims": "sport5", "tyres": "sport",
 	},
 	{
 		# "air": a plane (Aircraft). Picking it puts you on the Airfield's

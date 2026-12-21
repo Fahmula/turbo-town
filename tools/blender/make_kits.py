@@ -10,7 +10,8 @@ vehicle's own space (front = Blender +Y, origin at wheel-centre height
 between the axles), so the game puts it on with an identity transform.
 
 * Spoilers (every vehicle): a lip and a ducktail that follow the deck's (or
-  the roof's) rear edge, a GT wing and a Mega Wing on stands. The stands are
+  the roof's) rear edge (not on the trucks, buggy or flying roadster), a GT
+  wing and a Mega Wing on stands. The stands are
   ray-cast onto the committed body model, so they always reach it.
 * Bonnets (sports car, sedan, electric SUV, pickup, monster truck, electric
   pickup): vents, a scoop, a supercharger poking out of the bonnet (tilted
@@ -102,6 +103,12 @@ VEHICLES = {
         "glb": "buggy_body.glb",
         "spoiler": {"edge": None, "lip_hs": None, "wing_y": -1.72, "stand_x": 0.36, "span": 1.5, "height": 0.30,
                     "floor": 0.62},
+    },
+    "roadster": {
+        # Wings only (the big wing in the owner's reference photos), on the
+        # short tail deck behind the rear glass; no lip, bonnet or roof parts.
+        "glb": "roadster_body.glb",
+        "spoiler": {"edge": None, "lip_hs": None, "wing_y": -1.86, "stand_x": 0.52, "span": 1.80, "height": 0.24},
     },
     "monster_truck": {
         "glb": "monster_body.glb",

@@ -63,6 +63,10 @@ extends Node
 ##                    turns, tricks, help button, teleports, the island's edge, landing,
 ##                    getting out and in, the parked one, crash, garage swaps, assists off
 ##                    (checks and shots; scripts/dev/heli_tests.gd)
+##   --roadster=<dir> the flying roadster: garage, driving, up a wall, over the edge onto
+##                    the roof, onto a ceiling, parked on a wall, thrusters (lift off, hover,
+##                    climb, fly, turn, flips, land), the help button, getting out, the
+##                    camera's level (checks and shots; scripts/dev/roadster_tests.gd)
 ##   --boat=<dir>     the speedboat: boat spots, garage, floating, onto the plane, top
 ##                    speed, turns, slide, stopping and backing up, help button, capsizing,
 ##                    beaching, teleports, the island's edge, getting out, the marina's
@@ -238,6 +242,9 @@ func _ready() -> void:
 			_dir = arg.split("=")[1]
 		elif arg.begins_with("--heli="):
 			_mode = "heli"
+			_dir = arg.split("=")[1]
+		elif arg.begins_with("--roadster="):
+			_mode = "roadster"
 			_dir = arg.split("=")[1]
 		elif arg.begins_with("--boat="):
 			_mode = "boat"
@@ -423,6 +430,8 @@ func _run() -> void:
 		await preload("res://scripts/dev/flight_tests.gd").new(self, game, _dir).bench()
 	elif _mode == "heli":
 		await preload("res://scripts/dev/heli_tests.gd").new(self, game, _dir).run()
+	elif _mode == "roadster":
+		await preload("res://scripts/dev/roadster_tests.gd").new(self, game, _dir).run()
 	elif _mode == "boat":
 		await preload("res://scripts/dev/boat_tests.gd").new(self, game, _dir).run()
 	elif _mode == "boatbench":
@@ -3308,7 +3317,7 @@ func _lookdev(game: Game) -> void:
 		elif arg.begins_with("--times="):
 			times = Array(arg.split("=")[1].split(","))
 	# A believable paint per vehicle (metallics included).
-	var paints := {"sports_car": 0, "sedan": 10, "suv": 9, "electric_pickup": 12, "van": 9, "box_truck": 9, "bus": 6, "pickup": 11, "buggy": 2, "monster_truck": 7}
+	var paints := {"sports_car": 0, "sedan": 10, "suv": 9, "electric_pickup": 12, "roadster": 9, "van": 9, "box_truck": 9, "bus": 6, "pickup": 11, "buggy": 2, "monster_truck": 7}
 	var spot := Transform3D(Basis.looking_at(Vector3.FORWARD, Vector3.UP), Vector3(2.4, 0.6, -38.0))
 	for id: String in ids:
 		var vi := VehicleCatalog.index_of_id(id)
@@ -4098,15 +4107,18 @@ func _onfoot(game: Game) -> void:
 	var fwd := Vector3.RIGHT
 	var right := fwd.cross(Vector3.UP)
 	var k := 0
-	for id: String in ["sedan", "suv", "van", "pickup", "box_truck", "bus", "buggy", "monster_truck", "electric_pickup"]:
+	for id: String in ["sedan", "suv", "van", "pickup", "box_truck", "bus", "buggy", "monster_truck", "electric_pickup", "roadster"]:
 		# The electrics pull hardest: they get their own lane (away from the
 		# sports car left near z 300..306) so they don't stop where the next
-		# one is parked; the SUV near the start, the pickup far down it.
+		# one is parked; the SUV near the start, the roadster in the middle,
+		# the pickup far down it.
 		var at := Vector3(292.0 + 32.0 * k, 1.0, 300.0)
 		if id == "suv":
 			at.z -= 10.0
 		elif id == "electric_pickup":
 			at = Vector3(484.0, 1.0, 290.0)
+		elif id == "roadster":
+			at = Vector3(392.0, 1.0, 290.0)
 		var v := _park_new(game, id, at, fwd)
 		k += 1
 		await _wait_s(0.6)

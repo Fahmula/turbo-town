@@ -5,6 +5,12 @@ extends Camera3D
 ## Follows the car's heading (not its pitch/roll, so crashes and flips don't spin
 ## the view), lags a little in yaw for a sense of motion, widens FOV with speed,
 ## avoids clipping into walls, and can be orbited with mouse / right stick.
+##
+## "Level" is the vehicle's surface_up(): the world's up for every vehicle but
+## the flying roadster on a wall or a ceiling, where the view rolls round onto
+## the wall with it (smoothly, over `up_follow`). All the framing is worked out
+## in that frame (`_frame`, turned the short way each time the up changes, so
+## the heading carries on through a corner).
 
 enum Mode { CHASE, FAR, HOOD }
 
@@ -19,6 +25,8 @@ enum Mode { CHASE, FAR, HOOD }
 @export var yaw_follow := 4.5
 @export var air_yaw_follow := 1.0
 @export var vertical_follow := 7.0
+## How fast the view's "up" swings round to a new surface (1/s).
+@export var up_follow := 5.0
 
 @export_group("Field of view")
 @export var base_fov := 68.0
@@ -46,7 +54,11 @@ var _fov := 68.0
 var _orbit_yaw := 0.0
 var _orbit_pitch := 0.0
 var _orbit_idle := 99.0
-var _pivot_y := 0.0
+## How far the pivot lags behind the car along the frame's up (m).
+var _pivot_lag := 0.0
+var _last_car := Vector3.ZERO
+## The view's level frame: y = the (smoothed) surface up.
+var _frame := Basis.IDENTITY
 var _dist := 6.0
 var _shake := 0.0
 var _shake_time := 0.0
@@ -137,7 +149,14 @@ func _process(dt: float) -> void:
 		return
 	var t := target.get_global_transform_interpolated()
 	var car_pos := t.origin
-	var fwd := -t.basis.z
+	if not _initialized:
+		_frame = transported(Basis.IDENTITY, target.surface_up())
+	else:
+		var up := target.surface_up()
+		if not up.is_equal_approx(_frame.y):
+			_frame = transported(_frame, Roadster.toward(_frame.y, up, 1.0 - exp(-up_follow * dt)))
+	# The car's heading, seen in the level frame.
+	var fwd := _frame.transposed() * -t.basis.z
 
 	# Right stick orbit.
 	var stick := Vector2(input.axis("camera_left", "camera_right"), input.axis("camera_down", "camera_up"))
@@ -160,7 +179,8 @@ func _process(dt: float) -> void:
 
 	if not _initialized:
 		_yaw = target_yaw
-		_pivot_y = car_pos.y
+		_pivot_lag = 0.0
+		_last_car = car_pos
 		_dist = distance
 		_initialized = true
 
@@ -169,11 +189,13 @@ func _process(dt: float) -> void:
 	# Follow faster at speed so the camera stays behind in long high-speed curves.
 	follow *= lerpf(0.8, 1.4, clampf(speed / 40.0, 0.0, 1.0))
 	_yaw = lerp_angle(_yaw, target_yaw, 1.0 - exp(-follow * dt))
-	_pivot_y = lerpf(_pivot_y, car_pos.y, 1.0 - exp(-vertical_follow * dt))
-	# Never let the pivot fall far behind on big drops / climbs.
-	_pivot_y = clampf(_pivot_y, car_pos.y - 1.5, car_pos.y + 1.5)
+	# The pivot follows the car up and down with a little lag, never far.
+	_pivot_lag -= (car_pos - _last_car).dot(_frame.y)
+	_last_car = car_pos
+	_pivot_lag = clampf(lerpf(_pivot_lag, 0.0, 1.0 - exp(-vertical_follow * dt)), -1.5, 1.5)
 
-	var look_back := input.pressed("look_back")
+	# (The roadster's thrusters are on LB, the look-back button.)
+	var look_back := input.pressed("look_back") and not (target is Roadster and input.pressed("thrusters"))
 	_fov = lerpf(_fov, lerpf(base_fov, max_fov, clampf(speed / fov_full_speed, 0.0, 1.0)), 1.0 - exp(-3.0 * dt))
 	fov = Views.fit_fov(self, _fov)
 
@@ -185,6 +207,16 @@ func _process(dt: float) -> void:
 	_apply_shake(dt)
 
 
+## `f` turned the short way so its y axis points along `up`.
+static func transported(f: Basis, up: Vector3) -> Basis:
+	var axis := f.y.cross(up)
+	var s := axis.length()
+	var c := f.y.dot(up)
+	if s < 1e-6:
+		return f if c > 0.0 else Basis(f.x, PI) * f
+	return (Basis(axis / s, atan2(s, c)) * f).orthonormalized()
+
+
 func _process_chase(car_pos: Vector3, speed: float, look_back: bool, dt: float) -> void:
 	var dist := distance + _size_dist
 	var h := height + _size_height
@@ -194,10 +226,11 @@ func _process_chase(car_pos: Vector3, speed: float, look_back: bool, dt: float) 
 		h *= 1.7
 	dist += extra_distance_at_speed * clampf(speed / 50.0, 0.0, 1.0)
 
-	var pivot := Vector3(car_pos.x, _pivot_y + look_h, car_pos.z)
+	var up := _frame.y
+	var pivot := car_pos + up * (_pivot_lag + look_h)
 	var yaw := _yaw + _orbit_yaw + (PI if look_back else 0.0)
 	var pitch := atan2(h - look_h, dist) + _orbit_pitch
-	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	var dir := _frame * Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 
 	# Pull in when something is between the car and the camera.
 	var wanted := dist
@@ -216,7 +249,7 @@ func _process_chase(car_pos: Vector3, speed: float, look_back: bool, dt: float) 
 	# Never under the sea (a boat, looking up at it from low down).
 	cam_pos.y = maxf(cam_pos.y, MapLayout.SEA_LEVEL + 0.35)
 	global_position = cam_pos
-	look_at(pivot + Vector3.UP * 0.1, Vector3.UP)
+	look_at(pivot + up * 0.1, up)
 
 
 func _process_hood(t: Transform3D, look_back: bool) -> void:

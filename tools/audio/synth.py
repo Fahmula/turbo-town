@@ -342,6 +342,34 @@ def water_wash(seconds=4.0, seed=181):
     return dsp.normalize_rms(dsp.highpass(x, 60, 2), -20.0)
 
 
+def thruster(seconds=4.0, seed=191):
+    """The flying roadster's cold-gas thrusters running, as heard from the
+    chase camera: a full, steady jet roar with a fast flutter, kept dark (no
+    hiss on top: the owner dislikes hiss, 2026-10-02) so it reads as power,
+    not as a leak. Its body sits round 350-800 Hz, where the Steam Deck's
+    small speakers still carry it, with only a little below 200 Hz."""
+    n = int(seconds * R)
+    roar = dsp.noise(n, seed, "brown") * 0.6 + dsp.noise(n, seed + 1, "pink") * 0.6
+    roar = dsp.peaks(dsp.lowpass(roar, 1600, 2), [(380, 1.4, 1.0), (760, 1.8, 0.5), (180, 2.0, 0.35)])
+    flutter = 1.0 + 0.12 * _lfo(seconds, 41, 0.4) + 0.06 * _lfo(seconds, 87, 1.7) + 0.05 * _lfo(seconds, 3, 2.2)
+    x = dsp.highpass(roar * flutter, 90, 2)
+    return dsp.normalize_rms(x, -20.0)
+
+
+def thruster_burst(seed=195):
+    """The thrusters firing up (lift-off, pushing off a wall): a soft low
+    thump into a whoosh that dies away in about a second."""
+    dur = 1.2
+    n = int(dur * R)
+    t = _t(dur)
+    src = dsp.noise(n, seed, "pink") * 0.6 + dsp.noise(n, seed + 1, "brown") * 0.8
+    body = dsp.lowpass(src, 1500, 2)
+    thump = np.sin(2 * np.pi * (70 - 25 * np.clip(t / 0.25, 0, 1)) * t) * np.exp(-t * 9.0)
+    env = np.clip(t / 0.02, 0, 1) * np.exp(-t * 3.2)
+    x = body * env + 0.6 * thump * np.clip(t / 0.005, 0, 1)
+    return dsp.fade(dsp.normalize_peak(dsp.highpass(x, 40, 2), -2.0), 0.002, 0.15)
+
+
 def horn(freqs, seconds=1.0, formants=((1600, 2.0, 1.0), (3100, 3.0, 0.6)), brass=0.0, seed=71):
     """Horn loop: buzzy (sawtooth-like, band-limited) tones through the
     diaphragm/trumpet formants. Electric car horns are two tones a third or

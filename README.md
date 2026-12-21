@@ -115,7 +115,7 @@ jogging.
 ### Garage
 
 Press **V** (D-pad down). Pick the sports car, sedan, van, delivery truck, bus,
-pickup, buggy, monster truck, electric SUV, electric pickup, plane, helicopter or speedboat, and set it up. Switch tabs with Q / E
+pickup, buggy, monster truck, electric SUV, electric pickup, flying roadster, plane, helicopter or speedboat, and set it up. Switch tabs with Q / E
 (LB / RB):
 
 | Tab | What you can change |
@@ -145,6 +145,11 @@ pickup, buggy, monster truck, electric SUV, electric pickup, plane, helicopter o
   the SUV, with a deeper whine. Its
   "Stainless" colour (bare brushed steel) is on the PAINT tab for every
   vehicle, and its "Facet" aero covers are on the WHEELS tab.
+- The **flying roadster** is a white electric hypercar wedge (see Flying
+  roadster below): 0-100 km/h in about 3 seconds, quiet like the other
+  electric cars, with a keener whine. Its black six-spoke "Blade" star rims
+  are on the WHEELS tab for every vehicle; it takes the GT Wing and the Mega
+  Wing but no other body parts.
 - **X / Y**: surprise me (a random vehicle, or random choices on the tab).
   **Enter / A**: drive (on foot, the vehicle is brought to you and you get
   in). **Esc / B**: back.
@@ -171,6 +176,28 @@ pickup, buggy, monster truck, electric SUV, electric pickup, plane, helicopter o
 - Gold, silver and bronze times, and best times are saved.
 - Backspace (or falling in the sea) puts you back at the last gate. END RACE in
   the pause menu stops it.
+
+### Flying roadster
+
+- Pick the Flying Roadster in the garage. It drives like a fast car, until
+  you point it at a wall.
+- **Walls and ceilings.** Drive at a wall with the gas held (faster than a
+  walk) and it swoops up onto it, then drives up it like a road, over the
+  top onto the roof, or into a ceiling (a bridge, an overhang) and along it
+  upside down. A fan underneath holds it on, so it can stop and park on a
+  wall. Reverse back down and it rolls round onto the ground by itself. It
+  needs a real wall: posts, kerbs, barriers and other cars don't count. A
+  slow bump stays on the ground.
+- **Thrusters.** LB (Shift) fires the four thrusters under the sills: it lifts
+  off (off a wall or a ceiling it pushes away from it) and hovers. Hold LB to
+  go up, let go and it holds its height. RT (W) flies forward, LT (S) comes
+  down (gently near the ground) and lands it on its wheels, the stick turns
+  it. A (Space) + RT / LT flips it, A + the stick does a barrel roll; both
+  score in the stunt counter, and so does riding on a ceiling.
+- Y (R) on a wall or in the air puts it back on the ground below. You can
+  only get out on the ground ("Drive back down to the ground first!").
+- The camera turns with it, so up a wall or on a ceiling the road is always
+  "down" on the screen.
 
 ### Planes
 
@@ -402,6 +429,20 @@ The speedboat uses the driving buttons: go (RT / W), slow down and back up
 (LT / S), steer, A / Space to power-slide, Y / R to flip it back over or get
 off a beach, B / F to get out at a pontoon, pier or beach.
 
+### Flying roadster
+
+The car's buttons, plus:
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Drive up a wall / onto a ceiling | drive at it (W) | drive at it (RT) |
+| Drive back down a wall | reverse (S) | reverse (LT) |
+| Thrusters: take off, go up (hold; let go and it holds its height) | Shift | LB |
+| In the air: fly forward / come down and land | W / S | RT / LT |
+| In the air: turn | A / D | Left stick |
+| In the air: flip / barrel roll | Space + W S / A D | A + RT LT / left stick |
+| Help! Back on the ground | R | Y (Triangle) |
+
 ### Flying (helicopter)
 
 | Action | Keyboard | Gamepad |
@@ -455,6 +496,7 @@ generated files are committed, so you only need those tools to change them.
 | `scenes/vehicles/buggy.tscn`, `monster_truck.tscn` | Garage only (AWD, long-travel suspension) |
 | `scenes/vehicles/suv.tscn` | The electric SUV, in the garage and in traffic: AWD, one gear (`electric`), gull-wing rear doors (`WingDoors`) |
 | `scenes/vehicles/electric_pickup.tscn` | The electric pickup, in the garage and in traffic: AWD, one gear (`electric`), stainless steel |
+| `scenes/vehicles/roadster.tscn` | The flying roadster (`Roadster`), garage only: AWD, one gear (`electric`), drives on walls and ceilings and flies on thrusters (`RoadsterEffects` draws and plays them) |
 | `scenes/vehicles/plane.tscn` | The sport plane (`Aircraft`), in the garage and parked at the airfield |
 | `scenes/props/parked_plane.tscn` | A parked plane: a cheap prop, swapped for `plane.tscn` when you get in |
 | `scenes/vehicles/helicopter.tscn` | The helicopter (`Helicopter`), in the garage and parked on the airfield's helipad (`scenes/props/parked_helicopter.tscn`) |
@@ -489,7 +531,7 @@ generated files are committed, so you only need those tools to change them.
 | `assets/materials/` | `env/` has the world's materials |
 | `assets/textures/` | Generated textures |
 | `assets/audio/` | Built by `tools/audio/`; `profiles/` has one VehicleSoundProfile per vehicle |
-| `tools/blender/` | One script per model, run as `blender -b -P tools/blender/<script>.py`: `make_car.py` (sports car), `make_sedan.py`, `make_van.py`, `make_pickup.py`, `make_truck.py` (delivery truck), `make_bus.py`, `make_buggy.py`, `make_monster.py` (monster truck), `make_suv.py` (electric SUV), `make_electric_pickup.py` (electric pickup), `make_wheels.py` (every rim and tyre), `make_plane.py` (the sport plane and its wheel), `make_heli.py` (the helicopter), `make_boat.py` (the speedboat), `make_kits.py` (body kits), `make_character.py` (the player character from Quaternius' CC0 Universal Animation Library: downloads it, rebuilds the mesh, keeps the animations), `make_pedestrians.py` (the eight townspeople, from the same library and make_character's helpers; `--only <look> --preview <dir>` for quick look-dev shots); `body_kit.py` is the shared loft body builder and modelling helpers |
+| `tools/blender/` | One script per model, run as `blender -b -P tools/blender/<script>.py`: `make_car.py` (sports car), `make_sedan.py`, `make_van.py`, `make_pickup.py`, `make_truck.py` (delivery truck), `make_bus.py`, `make_buggy.py`, `make_monster.py` (monster truck), `make_suv.py` (electric SUV), `make_electric_pickup.py` (electric pickup), `make_roadster.py` (flying roadster), `make_wheels.py` (every rim and tyre), `make_plane.py` (the sport plane and its wheel), `make_heli.py` (the helicopter), `make_boat.py` (the speedboat), `make_kits.py` (body kits), `make_character.py` (the player character from Quaternius' CC0 Universal Animation Library: downloads it, rebuilds the mesh, keeps the animations), `make_pedestrians.py` (the eight townspeople, from the same library and make_character's helpers; `--only <look> --preview <dir>` for quick look-dev shots); `body_kit.py` is the shared loft body builder and modelling helpers |
 | `tools/textures/` | `make_textures.py` (ground detail, cloud and leaf textures), `make_decals.py` (garage decals), and `fetch_*.py`: download CC0 scans (Poly Haven, ambientCG) and make the game textures (`fetch_sky.py` real skies, `fetch_road.py`, `fetch_terrain.py`, `fetch_building.py`, `fetch_foliage.py`, `fetch_props.py`; shared helpers in `fetch_common.py`). Run them from the project root with `python3`, then import in Godot |
 | `tools/audio/build_audio.py` | Every sound in `assets/audio/`: downloads the licensed recordings, makes loops, synthesizes the rest, writes the profiles (`python3 tools/audio/build_audio.py`) |
 | `tools/release.sh`, `tools/steamdeck/` | The release build and the Steam Deck installer / launcher ([RELEASING.md](RELEASING.md)) |
@@ -762,6 +804,33 @@ The helicopter (`helicopter.gd`) is an `Aircraft` too, with its own rig
 - The `HeliCamera` stays level behind the nose (it doesn't pitch with the
   helicopter) and leans a little with its bank.
 
+#### Flying roadster
+
+The flying roadster (`roadster.gd`, `Roadster extends Vehicle`) is a car
+with three extras (the class docstring has the full detail):
+
+- **Stuck to a surface:** when its wheels' averaged contact normal is more
+  than 42° from up, a "fan" takes over from gravity (`stuck`, `gravity_up`:
+  `gravity_scale` 0 and a pull of 1.15 g toward the surface), so walls and
+  ceilings drive like roads. It lets go below 30°, 0.35 s after the wheels
+  leave the surface, when the thrusters fire, or on the help button.
+  `Vehicle.surface_up()` is the "up" the rest of the game uses for it
+  (`ChaseCamera` rolls its frame to it, `StuntTracker` and `VehicleEntry`
+  judge wipeouts and overturns by it); `exit_block_reason()` stops getting
+  out on a wall or in the air.
+- **Corners:** probes ahead find a sharp inside corner (a wall at least as
+  wide as the car and taller than it, a `StaticBody3D` on the world layer
+  without the `no_climb` meta); the car then follows a quarter ellipse onto
+  the new surface, kinematically (velocities set each tick), and snaps to its
+  end. An outside edge (over the top) pivots round the edge. Climbing needs
+  5 m/s and the gas (or the brake, reversing); coming down onto a flatter
+  surface needs neither.
+- **Thrusters:** `thrust_input` (the "thrusters" action) lifts off and holds
+  a height like a drone (climb rate, forward speed and turn rate asked for by
+  the inputs, a controller makes the force), with flip and roll tricks
+  (`flight_trick`). `thruster_power` and `thruster_puff` drive
+  `RoadsterEffects` (plumes, mist, sound).
+
 #### Fuel
 
 - **The tank:** `VehicleFuel` (a child named "Fuel") on every vehicle a player
@@ -895,6 +964,7 @@ godot --path . -- --garage=/tmp/shots
 | `--flight` | The plane: take-off, cruise, turns, loop, roll, stall, the help button, teleports, the island's edge, landing, getting out and in, replay, parked planes, taxiing, crash, garage. Run with `--fixed-fps 60` |
 | `--fuel` | Fuel and charging: how fast it drains, low (toast, red gauge, the arrow) and empty (crawl, sputter, an empty bus still climbs), filling by hand (grab, the hose's lead, fill, readout, FULL!, take out, hang up, pop-outs on getting in and driving off, teleporting while holding), the setting, a parked car's tank, the electric SUV (a nozzle doesn't fit; charging), the plane (glides home, fills at the airfield), the helicopter (lands itself, creeps low, fills at a helipad), split-screen. Run with `--fixed-fps 60` |
 | `--boat` | The speedboat: the boat spots and the marina are deep enough, picked in the garage (it goes on the water), floating level, onto the plane and top speed, turns that lean in, a power slide, coasting, stopping and backing up, the help button, righting itself, running up a beach and back, a jump ramp, teleports, the island's edge, getting out (not at sea; at the marina), the parked boats, fuel at the marina, a car picked out at sea, night. Run with `--fixed-fps 60` |
+| `--roadster` | The flying roadster: picked in the garage, 0-100 km/h, a tall tower (onto the wall at the corner keeping its speed, up it, over the top onto the roof, off the roof), parked on the wall (no 'flip' hint, can't get out), the help button on a wall, backing down a wall, a slow bump and a thin post (no climb), up a low wall into a canopy's ceiling and along it (the camera upside down with it), the help button there, the thrusters (lift-off with plumes, hover, climb, fly, turn, flip, roll), thrusters off a wall, a real city building, the menu's controls page. Run with `--fixed-fps 60` |
 | `--heli` | The helicopter: picked in the garage, the rotor starting, take-off, hovering, forward flight and stopping, turns, backward, climbing, flip and roll, the help button, teleports, the island's edge, a soft landing, getting out and in, replay, the parked one, crash, garage swaps (in the air too), assists off. Run with `--fixed-fps 60` |
 | `--peds` | Pedestrians: the sidewalk network (built, every walking line clear of walls and props), people around City Center (how many, how varied, on the ground, walking), waiting for the lights and crossing, saying hi, a player can't walk through them, honks (wave, dance), a stunt (cheer), a car coming (they hop aside), a bump (tumble, up, back to the sidewalk), the setting, night, a line-up of every look. Run with `--fixed-fps 60` |
 | `--menus` | Title, pause, settings and controls menus driven by input |

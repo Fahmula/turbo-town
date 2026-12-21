@@ -63,6 +63,17 @@ const CONTROLS_HELI := [
 	["Camera view / cockpit", "C", "RB"],
 	["Flying assists on/off", "T", ""],
 ]
+const CONTROLS_ROADSTER := [
+	["Drive up a wall", "Drive at it (W)", "Drive at it (RT)"],
+	["Drive back down", "Reverse (S)", "Reverse (LT)"],
+	["Thrusters: take off, go up", "Shift (hold)", "LB (hold)"],
+	["Fly forward / go down", "W / S", "RT / LT"],
+	["Turn", "A / D", "Left stick"],
+	["Flip", "Space + W / S", "A + RT / LT"],
+	["Barrel roll", "Space + A / D", "A + stick left / right"],
+	["Help! Back on the ground", "R", "Y"],
+	["Get out (on the ground)", "F", "B"],
+]
 const CONTROLS_ANYWHERE := [
 	["Look around", "Mouse", "Right stick"],
 	["Garage: vehicle, paint, wheels", "V", "D-pad down"],
@@ -142,6 +153,7 @@ func _ready() -> void:
 	_add_page(root, "controls", _build_controls())
 	_add_page(root, "controls_flying", _build_controls_flying())
 	_add_page(root, "controls_heli", _build_controls_heli())
+	_add_page(root, "controls_roadster", _build_controls_roadster())
 	_add_page(root, "records", _build_records())
 	_add_page(root, "races", _build_races())
 	_add_page(root, "credits", _build_credits())
@@ -844,6 +856,8 @@ func _build_controls() -> Control:
 	fly.custom_minimum_size = Vector2(200, 0)
 	var heli := _button(buttons, "HELICOPTER", func() -> void: show_page("controls_heli", true))
 	heli.custom_minimum_size = Vector2(200, 0)
+	var roadster := _button(buttons, "ROADSTER", func() -> void: show_page("controls_roadster", true))
+	roadster.custom_minimum_size = Vector2(200, 0)
 	_first_focus["controls"] = back
 	return center
 
@@ -885,6 +899,26 @@ func _build_controls_heli() -> Control:
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.custom_minimum_size = Vector2(200, 0)
 	_first_focus["controls_heli"] = back
+	return center
+
+
+## The flying roadster's controls (a page of their own, like the plane's).
+func _build_controls_roadster() -> Control:
+	var center := _centered()
+	var p := UiKit.panel(30)
+	center.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	p.add_child(col)
+	col.add_child(UiKit.page_title("FLYING ROADSTER", 44, UiKit.ACCENT, true))
+	_controls_grid(col, "FLYING ROADSTER (in the garage)", CONTROLS_ROADSTER)
+	var tip := UiKit.label("Drive at any wall and it climbs up, over the roof and even upside down under a ceiling.\nLet go of the thrusters and it stays at that height; land by going down onto the ground.", 20,
+		Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
+	col.add_child(tip)
+	var back := _button(col, "BACK", _back)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.custom_minimum_size = Vector2(200, 0)
+	_first_focus["controls_roadster"] = back
 	return center
 
 

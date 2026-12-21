@@ -82,6 +82,24 @@ const HELI_HELP_TEXT := """[b]HELICOPTER[/b]
 [color=#ffd54a]M[/color]   map     [color=#ffd54a]U[/color]   km/h / mph
 [color=#ffd54a]H / F1[/color]   hide this help     [color=#ffd54a]Esc[/color]   menu"""
 
+const ROADSTER_HELP_TEXT := """[b]FLYING ROADSTER[/b]
+[color=#ffd54a]W / S[/color]   gas / brake + reverse
+[color=#ffd54a]A / D[/color]   steer     [color=#ffd54a]Space[/color]   handbrake
+[color=#ffd54a]Drive at a wall[/color]   up it goes! on to the roof,
+      even upside down under a ceiling
+[color=#ffd54a]Reverse off a wall[/color]   drive back down
+[color=#ffd54a]Shift[/color]   thrusters: take off and go up (hold)
+      let go and it stays at that height
+[color=#ffd54a]Flying[/color]   W forward, S down, A / D turn,
+      Space + W/S flip, Space + A/D barrel roll
+[color=#ffd54a]R[/color]   help! back on the ground
+[color=#ffd54a]F[/color]   get out (on the ground)
+[color=#ffd54a]V[/color]   garage     [color=#ffd54a]P[/color]   replay
+[color=#ffd54a]1 - 9 / Tab[/color]   teleport
+[color=#ffd54a]C[/color]   camera     [color=#ffd54a]Q[/color]   look back
+[color=#ffd54a]M[/color]   map     [color=#ffd54a]U[/color]   km/h / mph
+[color=#ffd54a]H / F1[/color]   hide this help     [color=#ffd54a]Esc[/color]   menu"""
+
 var speedometer: Speedometer
 var minimap: Minimap
 var big_map: BigMap
@@ -396,6 +414,8 @@ func set_flying(on: bool, is_heli := false) -> void:
 func _vehicle_help() -> String:
 	if heli:
 		return HELI_HELP_TEXT
+	if vehicle is Roadster:
+		return ROADSTER_HELP_TEXT
 	return FLIGHT_HELP_TEXT if flying else HELP_TEXT
 
 

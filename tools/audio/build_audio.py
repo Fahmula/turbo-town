@@ -11,6 +11,7 @@ Run from the project root:
     python3 tools/audio/build_audio.py horns      # only the garage's fun horns
     python3 tools/audio/build_audio.py fuel       # only the fuel pumps and chargers
     python3 tools/audio/build_audio.py boat       # only the speedboat's motor and water
+    python3 tools/audio/build_audio.py roadster   # only the flying roadster's thrusters
 
 Needs NumPy and ffmpeg. Third-party recordings are downloaded once into
 build/audio_sources/ (gitignored) from the URLs in sources.py and checked
@@ -126,6 +127,13 @@ def build_boat():
     write("body/water_wash.wav", synth.water_wash(), loop=True, rate=32000)
 
 
+def build_roadster():
+    """The flying roadster's cold-gas thrusters: running, and firing up."""
+    print("roadster:")
+    write("body/thruster.wav", synth.thruster(), loop=True, rate=32000)
+    write("body/thruster_burst.wav", synth.thruster_burst())
+
+
 def build_fuel():
     """The fuel pumps and chargers (FuelPump): nozzle click, the "full" ding,
     fuel flowing in, a charger humming."""
@@ -151,7 +159,7 @@ def build_horns():
 # Which files loop (every run marks them, whatever it rebuilt).
 LOOP_PATTERNS = ["engine/*/on_*.wav", "engine/*/off_*.wav", "engine/*_whine.wav", "engine/propeller.wav", "engine/rotor.wav",
                  "tyre/*.wav", "horn/*.wav",
-                 "body/wind.wav", "body/scrape.wav", "body/reverse_beeper.wav", "body/water_wash.wav", "weather/rain*.wav",
+                 "body/wind.wav", "body/scrape.wav", "body/reverse_beeper.wav", "body/water_wash.wav", "body/thruster.wav", "weather/rain*.wav",
                  "fuel/fuel_flow.wav", "fuel/charger_hum.wav"]
 
 
@@ -193,6 +201,8 @@ def main(args):
         build_fuel()
     if "boat" in parts or "synth" in parts:
         build_boat()
+    if "roadster" in parts or "synth" in parts:
+        build_roadster()
     if "recorded" in parts:
         import recorded
         recorded.build(write, fetch)
