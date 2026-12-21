@@ -180,22 +180,32 @@ pickup, buggy, monster truck, electric SUV, electric pickup, flying roadster, pl
 ### Flying roadster
 
 - Pick the Flying Roadster in the garage. It drives like a fast car, until
-  you point it at a wall.
-- **Walls and ceilings.** Drive at a wall with the gas held (faster than a
-  walk) and it swoops up onto it, then drives up it like a road, over the
-  top onto the roof, or into a ceiling (a bridge, an overhang) and along it
-  upside down. A fan underneath holds it on, so it can stop and park on a
-  wall. Reverse back down and it rolls round onto the ground by itself. It
-  needs a real wall: posts, kerbs, barriers and other cars don't count. A
-  slow bump stays on the ground.
-- **Thrusters.** LB (Shift) fires the four thrusters under the sills: it lifts
-  off (off a wall or a ceiling it pushes away from it) and hovers. Hold LB to
-  go up, let go and it holds its height. RT (W) flies forward, LT (S) comes
-  down (gently near the ground) and lands it on its wheels, the stick turns
-  it. A (Space) + RT / LT flips it, A + the stick does a barrel roll; both
-  score in the stunt counter, and so does riding on a ceiling.
-- Y (R) on a wall or in the air puts it back on the ground below. You can
-  only get out on the ground ("Drive back down to the ground first!").
+  you grab a wall.
+- **Walls and ceilings.** When there's a wall or a ceiling close enough to
+  grab (ahead, either side or overhead), the screen says "LB  Grab the
+  wall" (Shift on a keyboard). Press LB and it swoops onto it, then drives
+  on it like a road: up a wall, over the top onto the roof, into a ceiling
+  (a bridge, an overhang) and along it upside down. Standing under a
+  ceiling, LB flips it straight up onto it. A fan underneath holds it on, so
+  it can stop and park on a wall. Reverse back down and it rolls round onto
+  the ground by itself. It needs a real wall: posts, kerbs, barriers and
+  other cars are never offered, and driving into a wall without LB is just
+  a bump.
+- **Letting go.** Y (R) on a wall or a ceiling lets go: it drops off, turns
+  itself upright on the way down, and the thrusters soften the landing. Press
+  LB on the way down to fly instead.
+- **Boost.** RB (Ctrl) fires the four thrusters in the tail: it goes much
+  faster (about 165 km/h after 2 seconds, instead of 70), on the ground, on
+  a wall or a ceiling, through the air off a jump, and flying.
+- **Thrusters.** LB with nothing to grab fires the four thrusters under the
+  sills: it lifts off (off a wall or a ceiling it pushes away from it; in the
+  air it catches itself) and hovers. Hold LB to go up, let go and it holds
+  its height. RT (W) flies forward, LT (S) comes down (gently near the
+  ground) and lands it on its wheels, the stick turns it. A (Space) + RT /
+  LT flips it, A + the stick does a barrel roll; both score in the stunt
+  counter, and so does riding on a ceiling.
+- In the roadster the gamepad's camera button is R3 (RB is the boost). You
+  can only get out on the ground ("Drive back down to the ground first!").
 - The camera turns with it, so up a wall or on a ceiling the road is always
   "down" on the screen.
 
@@ -435,13 +445,16 @@ The car's buttons, plus:
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
-| Drive up a wall / onto a ceiling | drive at it (W) | drive at it (RT) |
+| Grab a wall / a ceiling (when the screen offers it) | Shift | LB |
+| Let go of the wall or ceiling | R | Y (Triangle) |
 | Drive back down a wall | reverse (S) | reverse (LT) |
+| Boost (the rear thrusters, hold) | Ctrl | RB |
 | Thrusters: take off, go up (hold; let go and it holds its height) | Shift | LB |
 | In the air: fly forward / come down and land | W / S | RT / LT |
 | In the air: turn | A / D | Left stick |
 | In the air: flip / barrel roll | Space + W S / A D | A + RT LT / left stick |
-| Help! Back on the ground | R | Y (Triangle) |
+| Help! Flip upright (on the ground) / stop and hover (flying) | R | Y (Triangle) |
+| Camera view | C | R3 (press the right stick) |
 
 ### Flying (helicopter)
 
@@ -807,24 +820,44 @@ The helicopter (`helicopter.gd`) is an `Aircraft` too, with its own rig
 #### Flying roadster
 
 The flying roadster (`roadster.gd`, `Roadster extends Vehicle`) is a car
-with three extras (the class docstring has the full detail):
+with these extras (the class docstring has the full detail):
+
+- **Grabbing:** every few ticks `_find_grab` casts rays ahead (farther the
+  faster it goes), to both sides and overhead for a `StaticBody3D` on the
+  world layer (no `no_climb` meta) that isn't a floor, faces the car, is at
+  least 35° off the surface it's on, and goes on past the car's sides and
+  1.4 m up (a wall, not a post); the nearest (ahead counts as where it'll be
+  in 0.45 s) is `grab_target`, which the HUD shows as the LB prompt. LB
+  (`thrust_input`) with a target starts a corner onto it (below), or a
+  "flip" (a half roll round the nose while rising) onto a ceiling straight
+  overhead. Nothing grabs by itself.
 
 - **Stuck to a surface:** when its wheels' averaged contact normal is more
   than 42° from up, a "fan" takes over from gravity (`stuck`, `gravity_up`:
   `gravity_scale` 0 and a pull of 1.15 g toward the surface), so walls and
   ceilings drive like roads. It lets go below 30°, 0.35 s after the wheels
-  leave the surface, when the thrusters fire, or on the help button.
+  leave the surface, when the thrusters fire, or on the help button
+  (`_let_go`: a 3 m/s push off, `dropping` turns it upright like the
+  flight attitude hold, and once braking to 3 m/s at the ground would need
+  more than half a g the thrusters do it; the surface it left isn't offered
+  again for 5 s, so LB on the way down flies).
   `Vehicle.surface_up()` is the "up" the rest of the game uses for it
   (`ChaseCamera` rolls its frame to it, `StuntTracker` and `VehicleEntry`
   judge wipeouts and overturns by it); `exit_block_reason()` stops getting
   out on a wall or in the air.
-- **Corners:** probes ahead find a sharp inside corner (a wall at least as
-  wide as the car and taller than it, a `StaticBody3D` on the world layer
-  without the `no_climb` meta); the car then follows a quarter ellipse onto
-  the new surface, kinematically (velocities set each tick), and snaps to its
-  end. An outside edge (over the top) pivots round the edge. Climbing needs
-  5 m/s and the gas (or the brake, reversing); coming down onto a flatter
-  surface needs neither.
+- **Corners:** once on a wall, probes ahead find a sharp inside corner (a
+  wall at least as wide as the car and taller than it); the car then follows
+  a quarter ellipse onto the new surface, kinematically (velocities set each
+  tick), and snaps to its end. An outside edge (over the top) pivots round
+  the edge. Climbing on needs 5 m/s and the gas (or the brake, reversing);
+  coming down onto a flatter surface needs neither. A grab is the same
+  ellipse from up to ~20 m off, taken at least 7 m/s, leaving along the
+  nose.
+- **Boost:** `boost_input` (the "boost" action: RB, which in the roadster
+  isn't the camera button, and Ctrl) pushes 14 m/s² along the nose (along
+  the surface on wheels), fading out toward 80 m/s; flying it adds to the
+  forward push and the top speed (85 m/s). `boost_power` drives the tail
+  plumes and sound.
 - **Thrusters:** `thrust_input` (the "thrusters" action) lifts off and holds
   a height like a drone (climb rate, forward speed and turn rate asked for by
   the inputs, a controller makes the force), with flip and roll tricks
@@ -964,7 +997,7 @@ godot --path . -- --garage=/tmp/shots
 | `--flight` | The plane: take-off, cruise, turns, loop, roll, stall, the help button, teleports, the island's edge, landing, getting out and in, replay, parked planes, taxiing, crash, garage. Run with `--fixed-fps 60` |
 | `--fuel` | Fuel and charging: how fast it drains, low (toast, red gauge, the arrow) and empty (crawl, sputter, an empty bus still climbs), filling by hand (grab, the hose's lead, fill, readout, FULL!, take out, hang up, pop-outs on getting in and driving off, teleporting while holding), the setting, a parked car's tank, the electric SUV (a nozzle doesn't fit; charging), the plane (glides home, fills at the airfield), the helicopter (lands itself, creeps low, fills at a helipad), split-screen. Run with `--fixed-fps 60` |
 | `--boat` | The speedboat: the boat spots and the marina are deep enough, picked in the garage (it goes on the water), floating level, onto the plane and top speed, turns that lean in, a power slide, coasting, stopping and backing up, the help button, righting itself, running up a beach and back, a jump ramp, teleports, the island's edge, getting out (not at sea; at the marina), the parked boats, fuel at the marina, a car picked out at sea, night. Run with `--fixed-fps 60` |
-| `--roadster` | The flying roadster: picked in the garage, 0-100 km/h, a tall tower (onto the wall at the corner keeping its speed, up it, over the top onto the roof, off the roof), parked on the wall (no 'flip' hint, can't get out), the help button on a wall, backing down a wall, a slow bump and a thin post (no climb), up a low wall into a canopy's ceiling and along it (the camera upside down with it), the help button there, the thrusters (lift-off with plumes, hover, climb, fly, turn, flip, roll), thrusters off a wall, a real city building, the menu's controls page. Run with `--fixed-fps 60` |
+| `--roadster` | The flying roadster: picked in the garage, 0-100 km/h, the boost (tail plumes, much faster), a tall tower (the HUD's LB prompt, LB grabs the wall keeping its speed, up it, over the top onto the roof, off the roof), parked on the wall (no 'flip' hint, can't get out), Y lets go (drops, turns upright, cushioned landing), backing down a wall, into a wall without LB and a thin post (no climb, never offered), along the tower's side onto it, up a low wall into a canopy's ceiling and along it (the camera upside down with it), letting go there, LB straight up onto the ceiling from under it, the thrusters (lift-off with plumes, hover, climb, fly, turn, flip, roll), thrusters off a wall, letting go high up and flying, a real city building, the menu's controls page. Run with `--fixed-fps 60` |
 | `--heli` | The helicopter: picked in the garage, the rotor starting, take-off, hovering, forward flight and stopping, turns, backward, climbing, flip and roll, the help button, teleports, the island's edge, a soft landing, getting out and in, replay, the parked one, crash, garage swaps (in the air too), assists off. Run with `--fixed-fps 60` |
 | `--peds` | Pedestrians: the sidewalk network (built, every walking line clear of walls and props), people around City Center (how many, how varied, on the ground, walking), waiting for the lights and crossing, saying hi, a player can't walk through them, honks (wave, dance), a stunt (cheer), a car coming (they hop aside), a bump (tumble, up, back to the sidewalk), the setting, night, a line-up of every look. Run with `--fixed-fps 60` |
 | `--menus` | Title, pause, settings and controls menus driven by input |

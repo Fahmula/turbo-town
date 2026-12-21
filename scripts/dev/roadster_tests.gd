@@ -3,16 +3,20 @@ extends RefCounted
 ## driven through the player's own controls (Input actions, like a gamepad
 ## would), with pass/fail checks and screenshots. It builds a test tower and
 ## a canopy (a wall under an overhanging slab) on the Airfield's runway:
-##   picking it in the garage, a standing start, driving at the tower (onto
-##   the wall, up it, over the edge onto the roof), parked on a wall, a slow
-##   bump into a wall (no climb), a lamp-post-thin pillar (no climb), the
-##   canopy (up the wall onto the ceiling, along it upside down), the camera's
-##   level on the wall and the ceiling, getting out on a wall (refused), the
-##   help button on a wall, the thrusters (lift off, hover, climb, fly, turn,
-##   a flip and a roll, the help button in the air, land), off a wall on the
-##   thrusters, a real city building, and the stunts it scores.
+##   picking it in the garage, a standing start, the boost (rear thrusters),
+##   at the tower (the HUD offers the wall, LB grabs it, up it, over the edge
+##   onto the roof), parked on a wall, letting go of it (Y: it drops, turns
+##   upright and lands softly), backing down a wall, driving into a wall
+##   without LB (no climb), a lamp-post-thin pillar (never offered), along
+##   the tower's side onto it, the canopy (up the wall onto the ceiling,
+##   along it upside down, letting go), straight up onto the ceiling from
+##   under it, the camera's level on the wall and the ceiling, getting out on
+##   a wall (refused), the thrusters (lift off, hover, climb, fly, turn, a
+##   flip and a roll, the help button in the air, land), off a wall on the
+##   thrusters, letting go high up and flying (LB on the way down), a real
+##   city building, and the menu's controls page.
 
-const ACTIONS := ["accelerate", "brake", "steer_left", "steer_right", "handbrake", "thrusters"]
+const ACTIONS := ["accelerate", "brake", "steer_left", "steer_right", "handbrake", "thrusters", "boost"]
 ## The test tower and canopy, on the runway (x east, the runway along x at z 300).
 const TOWER_X := 380.0          # its west face
 const TOWER := Vector3(24.0, 30.0, 26.0)
@@ -90,16 +94,46 @@ func release() -> void:
 		Input.action_release(a)
 
 
+## A quick press of LB (thrusters: a grab, a take-off), the gas held at `gas`.
+func tap_lb(gas := 0.0) -> void:
+	await drive(0.04, gas, 0.0, 0.0, false, true)
+	Input.action_release("thrusters")
+
+
+## Drives on at `gas` until the HUD offers a wall (the LB prompt), then grabs
+## it and waits out the swoop. True if it's on the wall.
+func grab_ahead(r: Roadster, gas: float, label := "approach", seconds := 8.0, want := "Grab the wall") -> bool:
+	await drive(seconds, gas, 0.0, 0.0, false, false, label, 0.5, func(c: Roadster) -> bool: return c.grab_prompt() == want)
+	if r.grab_prompt() != want:
+		return false
+	await tap_lb(gas)
+	await drive(1.2, gas, 0.0, 0.0, false, false, "swoop", 0.1, func(c: Roadster) -> bool: return not c.cornering())
+	return r.stuck
+
+
+## Waits (nothing pressed) until it's down on its wheels after letting go;
+## the speed it touched down at (km/h), or -1 if it never did.
+func touch_down(r: Roadster, seconds := 8.0) -> float:
+	var t := 0.0
+	release()
+	while t < seconds:
+		await tick()
+		t += dt()
+		if r.grounded_wheels >= 2 and not r.dropping and not r.stuck and not r.cornering():
+			return r.linear_velocity.length() * 3.6
+	return -1.0
+
+
 func car() -> Roadster:
 	return game.vehicle as Roadster
 
 
 func telemetry(label: String, r: Roadster) -> void:
 	var b := r.global_basis
-	print("  %s: %.0f km/h fwd %.1f  pos (%.1f, %.1f, %.1f)  up (%.2f, %.2f, %.2f)  g-up (%.2f, %.2f, %.2f)  stuck %s fly %s corner %s wheels %d alt %.1f" % [
+	print("  %s: %.0f km/h fwd %.1f  pos (%.1f, %.1f, %.1f)  up (%.2f, %.2f, %.2f)  nose (%.2f, %.2f, %.2f)  g-up (%.2f, %.2f, %.2f)  stuck %s fly %s corner %s wheels %d alt %.1f" % [
 		label, r.speed_kmh, r.forward_speed, r.global_position.x, r.global_position.y, r.global_position.z,
-		b.y.x, b.y.y, b.y.z, r.gravity_up.x, r.gravity_up.y, r.gravity_up.z, r.stuck, r.flying, r.cornering(),
-		r.grounded_wheels, r.altitude])
+		b.y.x, b.y.y, b.y.z, -b.z.x, -b.z.y, -b.z.z, r.gravity_up.x, r.gravity_up.y, r.gravity_up.z, r.stuck, r.flying,
+		r.cornering(), r.grounded_wheels, r.altitude])
 
 
 ## Runs `seconds` with the given controls, printing telemetry every `every` s;
@@ -185,8 +219,9 @@ func run() -> void:
 	r.flight_trick.connect(func(n: String) -> void: _tricks.append(n))
 	check(game.possession.driving() and game.controller.vehicle == r, "driving it, with the car controls")
 	check(game.camera.current, "the chase camera is showing")
-	for section: Callable in [_launch, _tower, _roof_and_off, _parked_on_wall, _down_the_wall, _no_climb, _ceiling,
-			_exit_and_help, _thrusters, _off_wall_thrusters, _city_building]:
+	for section: Callable in [_launch, _boost, _tower, _roof_and_off, _parked_on_wall, _down_the_wall, _no_climb,
+			_side_wall, _ceiling, _let_go_ceiling, _ceiling_grab, _thrusters, _off_wall_thrusters, _drop_and_fly,
+			_city_building]:
 		await section.call(r)
 		r = await _still_driving()
 	release()
@@ -229,17 +264,49 @@ func _launch(r: Roadster) -> void:
 	release()
 
 
+func _boost(r: Roadster) -> void:
+	print("-- the boost (rear thrusters)")
+	await place(TOWER_X - 300.0)
+	await drive(2.0, 1.0, 0.0, 0.0, false, false, "gas", 1.0)
+	var plain := r.speed_kmh
+	await drive(5.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return c.speed_kmh < 2.0)
+	await place(TOWER_X - 300.0)
+	Input.action_press("boost")
+	await drive(0.3, 1.0)
+	var fx := r.get_node_or_null("Thrusters") as RoadsterEffects
+	check(r.boost_power > 0.5 and fx != null and (fx.get_node("Plumes") as Node3D).visible, "RB / Ctrl fires the rear thrusters (plumes out of the tail)")
+	await drive(0.9, 1.0)
+	await shot("00_boost")
+	await drive(0.8, 1.0, 0.0, 0.0, false, false, "boost", 0.4)
+	var boosted := r.speed_kmh
+	check(boosted > plain + 50.0, "the boost goes much faster (%.0f km/h after 2 s, %.0f without)" % [boosted, plain])
+	check(not r.stuck and not r.flying and r.grounded_wheels >= 3 and r.global_basis.y.y > 0.95, "still a car on its wheels, flat out")
+	Input.action_release("boost")
+	await drive(0.6, 0.0)
+	check(r.boost_power < 0.05, "off when RB is let go")
+	await drive(8.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return c.speed_kmh < 2.0)
+	release()
+
+
 func _tower(r: Roadster) -> void:
-	print("-- at the tower: onto the wall and up")
+	print("-- at the tower: LB grabs the wall, up it")
 	await place(TOWER_X - 70.0)
-	var t := await drive(8.0, 1.0, 0.0, 0.0, false, false, "approach", 0.5, func(c: Roadster) -> bool: return c.cornering())
-	check(r.cornering(), "drives onto the wall at the corner (after %.1f s, %.0f km/h)" % [t, r.speed_kmh])
+	await drive(8.0, 1.0, 0.0, 0.0, false, false, "approach", 0.5, func(c: Roadster) -> bool: return c.grab_prompt() != "")
+	var gap := TOWER_X - r.global_position.x
+	check(r.grab_prompt() == "Grab the wall", "the HUD offers the wall ahead (%.1f m off at %.0f km/h)" % [gap, r.speed_kmh])
+	await tools._wait(2)
+	var key := game.hud._prompt_key.text
+	check(game.hud._prompt_box.visible and game.hud._prompt_label.text == "Grab the wall" and (key == "LB" or key == "Shift"),
+		"prompt: [%s] %s" % [key, game.hud._prompt_label.text])
+	await shot("01_grab_prompt")
 	var speed_in := r.speed_kmh
-	t = await drive(1.0, 1.0, 0.0, 0.0, false, false, "corner", 0.05, func(c: Roadster) -> bool: return not c.cornering())
-	telemetry("after the corner", r)
+	await tap_lb(1.0)
+	check(r.cornering(), "LB swoops onto the wall")
+	await drive(1.2, 1.0, 0.0, 0.0, false, false, "swoop", 0.05, func(c: Roadster) -> bool: return not c.cornering())
+	telemetry("after the swoop", r)
 	check(r.stuck and r.gravity_up.dot(Vector3.LEFT) > 0.95, "on the wall, the fan holding it (gravity up (%.2f, %.2f, %.2f))" % [r.gravity_up.x, r.gravity_up.y, r.gravity_up.z])
 	check(r.global_basis.y.dot(Vector3.LEFT) > 0.9 and (-r.global_basis.z).y > 0.9, "standing on the wall, nose up")
-	check(r.speed_kmh > speed_in * 0.8, "kept its speed round the corner (%.0f -> %.0f km/h)" % [speed_in, r.speed_kmh])
+	check(r.speed_kmh > speed_in * 0.8, "kept its speed (%.0f -> %.0f km/h)" % [speed_in, r.speed_kmh])
 	await drive(0.3, 1.0, 0.0, 0.0, false, false, "up the wall", 0.1)
 	await shot("01_up_the_wall")
 	check(r.grounded_wheels >= 3 and absf(r.global_position.x - (TOWER_X - r.ride_height())) < 0.6,
@@ -263,9 +330,8 @@ func _roof_and_off(r: Roadster) -> void:
 
 func _parked_on_wall(r: Roadster) -> void:
 	print("-- parked on the wall")
-	await place(TOWER_X - 15.0)
-	await drive(8.0, 1.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return c.cornering())
-	await drive(1.0, 1.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return not c.cornering())
+	await place(TOWER_X - 25.0)
+	check(await grab_ahead(r, 1.0), "grabbed the wall")
 	await drive(3.0, 0.0, 1.0, 0.0, false, false, "braking on the wall", 0.5, func(c: Roadster) -> bool: return absf(c.forward_speed) < 0.3)
 	release()
 	await tools._wait(30)
@@ -279,22 +345,29 @@ func _parked_on_wall(r: Roadster) -> void:
 	await tools._wait(10)
 	check(game.possession.driving() and game.hud._toast.visible, "can't get out on the wall ('%s')" % game.hud._toast.text)
 	await shot("04_no_getting_out")
-	print("-- the help button on the wall")
+	print("-- Y lets go of the wall")
+	var high := r.global_position.y - _ground
 	r.reset_upright()
+	await tools._wait(2)
+	check(not r.stuck and r.dropping, "lets go and drops (from %.1f m up)" % high)
+	await drive(0.6, 0.0, 0.0, 0.0, false, false, "falling", 0.2)
+	await shot("04_letting_go")
+	var v := await touch_down(r)
 	await tools._wait(60)
-	telemetry("after help", r)
-	check(not r.stuck and r.global_basis.y.y > 0.95 and r.global_position.y < _ground + 2.0, "back on the ground below, upright")
+	telemetry("landed", r)
+	check(v >= 0.0 and v < 25.0, "a cushioned landing (%.0f km/h)" % v)
+	check(not r.stuck and r.global_basis.y.y > 0.95 and r.global_position.y < _ground + 2.0 and r.global_position.x < TOWER_X - 1.0,
+		"down on its wheels at the wall's foot, upright")
 
 
 func _down_the_wall(r: Roadster) -> void:
 	print("-- backing down the wall, coasting the last bit")
-	await place(TOWER_X - 15.0)
-	await drive(8.0, 1.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return c.cornering())
-	await drive(1.0, 1.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return not c.cornering())
+	await place(TOWER_X - 25.0)
+	await grab_ahead(r, 1.0)
 	await drive(3.0, 0.0, 1.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return absf(c.forward_speed) < 0.3)
 	check(r.stuck, "stopped on the wall")
 	await drive(1.0, 0.0, 1.0, 0.0, false, false, "reversing down", 0.25)
-	var t := await drive(6.0, 0.0, 0.0, 0.0, false, false, "coasting down", 0.25, func(c: Roadster) -> bool: return c.cornering())
+	var t := await drive(8.0, 0.0, 0.0, 0.0, false, false, "coasting down", 0.25, func(c: Roadster) -> bool: return c.cornering())
 	check(r.cornering(), "back round the corner onto the ground without the gas (%.1f s)" % t)
 	await drive(1.0, 0.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return not c.cornering())
 	await drive(1.5, 0.0, 1.0, 0.0, false, false, "on the ground", 0.5)
@@ -305,37 +378,77 @@ func _down_the_wall(r: Roadster) -> void:
 
 
 func _no_climb(r: Roadster) -> void:
-	print("-- slow bump into the wall: no climb")
-	await place(TOWER_X - 5.0)
-	await drive(4.0, 0.25, 0.0, 0.0, false, false, "creep", 0.5)
-	telemetry("creep", r)
-	check(not r.stuck and r.global_basis.y.y > 0.95, "a slow bump stays on the ground")
-	await drive(2.0, 0.0, 1.0)
-	print("-- a thin pillar: no climb")
-	await place(PILLAR_X - 40.0, 286.0)
+	print("-- into the wall without LB: no climb")
+	await place(TOWER_X - 14.0)
 	var climbed := false
 	var t := 0.0
+	pads(0.6)
+	while t < 4.0:
+		await tick()
+		t += dt()
+		climbed = climbed or r.cornering() or r.stuck
+	telemetry("bump", r)
+	check(not climbed and r.global_basis.y.y > 0.95, "driving into a wall is just a bump")
+	await drive(2.0, 0.0, 1.0)
+	print("-- a thin pillar: never offered")
+	await place(PILLAR_X - 40.0, 286.0)
+	var offered := false
+	t = 0.0
 	pads(0.7)
 	while t < 5.0:
 		await tick()
 		t += dt()
-		climbed = climbed or r.cornering() or r.stuck
+		offered = offered or r.grab_prompt() != ""
 		if r.global_position.x > PILLAR_X + 3.0:
 			break
 	telemetry("pillar", r)
-	check(not climbed, "doesn't try to climb a post")
-	await drive(3.0, 0.0, 1.0)
+	check(not offered, "a post is never a wall to grab")
+	await tap_lb()
+	check(not r.cornering(), "LB by a post doesn't grab it")
+	await drive(4.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return not c.flying)
+	release()
+
+
+func _side_wall(r: Roadster) -> void:
+	print("-- along the tower's side: onto it sideways")
+	var face_z := 300.0 - TOWER.z * 0.5
+	await place(TOWER_X - 25.0, face_z - 3.2)
+	await drive(8.0, 0.6, 0.0, 0.0, false, false, "alongside", 0.5,
+		func(c: Roadster) -> bool: return c.grab_prompt() != "" and c.global_position.x > TOWER_X + 2.0)
+	check(r.grab_prompt() == "Grab the wall", "the HUD offers the wall beside it (%s)" % r.grab_prompt())
+	await tap_lb(0.6)
+	await drive(1.2, 0.6, 0.0, 0.0, false, false, "swoop", 0.1, func(c: Roadster) -> bool: return not c.cornering())
+	await drive(0.4, 0.5, 0.0, 0.0, false, false, "along", 0.2)
+	telemetry("on the side", r)
+	check(r.stuck and r.gravity_up.z < -0.95, "on the side wall (gravity up (%.2f, %.2f, %.2f))" % [r.gravity_up.x, r.gravity_up.y, r.gravity_up.z])
+	check((-r.global_basis.z).x > 0.9 and r.forward_speed > 3.0, "still heading along it, on its way")
+	await shot("02_side_wall")
+	await drive(2.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return absf(c.forward_speed) < 0.3)
+	r.reset_upright()
+	var v := await touch_down(r)
+	await tools._wait(90)
+	telemetry("off the side", r)
+	check(v >= 0.0 and r.global_basis.y.y > 0.9 and r.global_position.y < _ground + 1.5, "Y: drops off and lands on its wheels (%.0f km/h)" % v)
 
 
 func _ceiling(r: Roadster) -> void:
 	print("-- the canopy: up the wall onto the ceiling")
-	await place(CANOPY_X - 30.0)
-	await drive(8.0, 0.8, 0.0, 0.0, false, false, "approach", 0.5, func(c: Roadster) -> bool: return c.cornering())
-	await drive(1.0, 0.8, 0.0, 0.0, false, false, "corner 1", 0.05, func(c: Roadster) -> bool: return not c.cornering())
-	var t := await drive(3.0, 0.8, 0.0, 0.0, false, false, "up", 0.1, func(c: Roadster) -> bool: return c.cornering())
-	check(r.cornering(), "turns onto the ceiling at the top of the wall")
-	await drive(1.0, 0.8, 0.0, 0.0, false, false, "corner 2", 0.05, func(c: Roadster) -> bool: return not c.cornering())
-	await drive(0.3, 0.6, 0.0, 0.0, false, false, "ceiling", 0.1)
+	await place(CANOPY_X - 55.0)
+	var offered := ""
+	var t0 := 0.0
+	pads(0.5)
+	while t0 < 8.0 and r.grab_prompt() != "Grab the wall":
+		await tick()
+		t0 += dt()
+		if r.grab_prompt() != "" and offered.find(r.grab_prompt()) < 0:
+			offered += r.grab_prompt() + "; "
+	check(offered.begins_with("Onto the ceiling") and r.grab_prompt() == "Grab the wall",
+		"under the slab it offers the ceiling, then the wall ahead (%s %.1f m off)" % [offered, CANOPY_X - r.global_position.x])
+	check(await grab_ahead(r, 0.5), "grabbed the canopy's wall")
+	var t := await drive(3.0, 0.5, 0.0, 0.0, false, false, "up", 0.1, func(c: Roadster) -> bool: return c.cornering())
+	check(r.cornering(), "turns onto the ceiling at the top of the wall by itself")
+	await drive(1.0, 0.5, 0.0, 0.0, false, false, "corner 2", 0.05, func(c: Roadster) -> bool: return not c.cornering())
+	await drive(0.3, 0.3, 0.0, 0.0, false, false, "ceiling", 0.1)
 	telemetry("on the ceiling", r)
 	check(r.stuck and r.gravity_up.y < -0.95 and r.global_basis.y.y < -0.9, "upside down on the ceiling, held by the fan")
 	check(absf(r.global_position.y - (_ground + SLAB_LOW - r.ride_height())) < 0.6, "just under the slab (y %.1f)" % r.global_position.y)
@@ -346,17 +459,41 @@ func _ceiling(r: Roadster) -> void:
 	await drive(1.5, 0.0, 1.0, 0.0, false, false, "stop", 0.5)
 	release()
 	await drive(2.0, 0.0)
-	check(r.stuck and r.global_basis.y.y < -0.9, "stays on the ceiling standing still")
+	check(r.stuck and r.global_basis.y.y < -0.9, "stays on the ceiling standing still (%.1f s)" % t)
 
 
-func _exit_and_help(r: Roadster) -> void:
-	print("-- off the ceiling: help button")
+func _let_go_ceiling(r: Roadster) -> void:
+	print("-- off the ceiling: Y lets go")
 	r.reset_upright()
-	await tools._wait(90)
-	telemetry("after help", r)
-	check(not r.stuck and r.global_basis.y.y > 0.95, "help puts it back on the ground, upright")
+	var v := await touch_down(r)
+	await tools._wait(60)
+	telemetry("after letting go", r)
+	check(v >= 0.0 and v < 25.0, "dropped and landed softly (%.0f km/h)" % v)
+	check(not r.stuck and r.global_basis.y.y > 0.95, "turned upright on the way down, on its wheels")
 	await tools._wait(30)
 	check(game.camera.global_basis.y.y > 0.8, "the camera is level again")
+
+
+func _ceiling_grab(r: Roadster) -> void:
+	print("-- under the canopy: straight up onto the ceiling")
+	await place(CANOPY_X - 28.0)
+	await tools._wait(10)
+	check(r.grab_prompt() == "Onto the ceiling", "standing under it, the HUD offers the ceiling (%s)" % r.grab_prompt())
+	await tap_lb()
+	check(r.cornering(), "LB: up it goes")
+	await drive(1.5, 0.0, 0.0, 0.0, false, false, "flip up", 0.1, func(c: Roadster) -> bool: return not c.cornering())
+	await drive(0.5, 0.0)
+	telemetry("on the ceiling", r)
+	check(r.stuck and r.global_basis.y.y < -0.9 and absf(r.global_position.y - (_ground + SLAB_LOW - r.ride_height())) < 0.6,
+		"upside down on the ceiling (y %.1f)" % r.global_position.y)
+	check((-r.global_basis.z).x > 0.9, "still facing the same way")
+	await shot("05_onto_the_ceiling")
+	await drive(1.0, 0.6, 0.0, 0.0, false, false, "along the ceiling", 0.5)
+	check(r.stuck and r.forward_speed > 2.0, "drives along it")
+	await drive(1.5, 0.0, 1.0)
+	r.reset_upright()
+	await touch_down(r)
+	await tools._wait(60)
 
 
 func _thrusters(r: Roadster) -> void:
@@ -423,17 +560,34 @@ func _thrusters(r: Roadster) -> void:
 func _off_wall_thrusters(r: Roadster) -> void:
 	print("-- off a wall on the thrusters")
 	await place(TOWER_X - 60.0)
-	await drive(8.0, 1.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return c.cornering())
-	await drive(1.0, 1.0, 0.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return not c.cornering())
+	await grab_ahead(r, 1.0)
 	await drive(0.3, 0.5)
 	check(r.stuck, "on the wall")
-	await drive(0.1, 0.0, 0.0, 0.0, false, true)
-	release()
+	check(r.grab_prompt() == "", "nothing else to grab up the wall")
+	await tap_lb()
 	await drive(2.5, 0.0, 0.0, 0.0, false, false, "pushed off", 0.5)
-	check(r.flying and not r.stuck and r.global_position.x < TOWER_X - 2.0, "pushes away from the wall and hovers (x %.1f)" % r.global_position.x)
+	check(r.flying and not r.stuck and r.global_position.x < TOWER_X - 2.0, "LB pushes away from the wall and hovers (x %.1f)" % r.global_position.x)
 	check(r.global_basis.y.y > 0.95, "levelled out")
 	await shot("08_off_the_wall")
 	await drive(20.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return not c.flying)
+
+
+func _drop_and_fly(r: Roadster) -> void:
+	print("-- let go high up, LB on the way down: flying")
+	await place(TOWER_X - 25.0)
+	await grab_ahead(r, 0.6)
+	await drive(4.0, 0.6, 0.0, 0.0, false, false, "up", 0.5, func(c: Roadster) -> bool: return c.global_position.y > _ground + 12.0)
+	await drive(3.0, 0.0, 1.0, 0.0, false, false, "", 0.5, func(c: Roadster) -> bool: return absf(c.forward_speed) < 0.5)
+	check(r.stuck, "stopped high on the wall (%.1f m up)" % (r.global_position.y - _ground))
+	r.reset_upright()
+	await drive(0.5, 0.0, 0.0, 0.0, false, false, "falling", 0.1)
+	check(r.dropping and not r.stuck, "let go")
+	await tap_lb()
+	check(r.flying and not r.cornering(), "LB on the way down fires the thrusters (not a grab of the wall it left)")
+	await drive(2.5, 0.0, 0.0, 0.0, false, false, "caught", 0.5)
+	check(r.flying and r.altitude > 5.0 and absf(r.linear_velocity.y) < 2.0, "caught itself and hovers (%.1f m up)" % r.altitude)
+	await drive(20.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return not c.flying)
+	release()
 
 
 func _city_building(r: Roadster) -> void:
@@ -470,14 +624,16 @@ func _city_building(r: Roadster) -> void:
 	game.camera.snap()
 	release()
 	await tools._wait(30)
-	await drive(6.0, 1.0, 0.0, 0.0, false, false, "to the building", 0.5, func(c: Roadster) -> bool: return c.stuck and not c.cornering())
-	check(r.stuck and r.gravity_up.x < -0.9, "drives up the building's wall (gravity up (%.2f, %.2f, %.2f))" % [r.gravity_up.x, r.gravity_up.y, r.gravity_up.z])
+	await grab_ahead(r, 1.0, "to the building", 6.0)
+	check(r.stuck and r.gravity_up.x < -0.9, "grabs the building's wall (gravity up (%.2f, %.2f, %.2f))" % [r.gravity_up.x, r.gravity_up.y, r.gravity_up.z])
 	await drive(0.6, 0.6, 0.0, 0.0, false, false, "up the building", 0.2)
 	await shot("09_city_wall")
 	check((r.stuck and absf(r.global_position.x - wall_x) < 1.2) or (not r.stuck and r.global_basis.y.y > 0.9 and r.global_position.y > start.y + 5.0),
 		"on the wall or up on the roof (x %.1f, wall %.1f, y %.1f)" % [r.global_position.x, wall_x, r.global_position.y])
+	await drive(2.0, 0.0, 1.0, 0.0, false, false, "", 1.0, func(c: Roadster) -> bool: return absf(c.forward_speed) < 0.5)
 	r.reset_upright()
+	var v := await touch_down(r)
 	await tools._wait(60)
-	telemetry("after help", r)
-	check(r.global_basis.y.y > 0.95 and r.global_position.y < start.y + 2.0 and r.global_position.x < wall_x - 2.0,
-		"help: back on the street, clear of the wall")
+	telemetry("after letting go", r)
+	check(v >= 0.0 and r.global_basis.y.y > 0.95 and r.global_position.y < start.y + 2.0 and r.global_position.x < wall_x - 0.5,
+		"Y: down on the street at the wall's foot (%.0f km/h)" % v)

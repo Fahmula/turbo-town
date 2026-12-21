@@ -18,9 +18,11 @@ leaning in hard over it (a narrow cabin between wide haunches), black window
 frames. A gloss black lower band along the sills that rises toward the back,
 black intake and diffuser. Angular half-octagon arches hugging the tyres
 (a 5 cm gap) with thin black lips. Four cold-gas thruster nozzles
-(bare metal bells) under the sills, behind each wheel: the plumes come out
-of them (the scene's Thrusters, roadster_fx.gd). Small black camera pods for
-mirrors, hidden door handles, no grille, no exhaust. An invented badge (a
+(bare metal bells) under the sills, behind each wheel, that lift it, and a
+row of four round ones in the black band across the tail (bare metal lips,
+dark throats; the owner's photos of the back) that boost it: the plumes
+come out of them (the scene's Thrusters, roadster_fx.gd). Small black camera
+pods for mirrors, hidden door handles, no grille, no exhaust. An invented badge (a
 diamond) on the nose and the tail; no real maker's name, badge or logo.
 
 Conventions: front = Blender +Y, origin at wheel-centre height between the
@@ -71,6 +73,11 @@ FRONT_BUMPER = (2.08, -0.06)
 REAR_BUMPER = (-1.92, 0.10)
 # Thruster nozzles (x, y): behind the front wheels, behind the rear wheels.
 NOZZLES = [(0.80, 0.74), (0.74, -1.98)]
+# The boost nozzles across the tail (x, at height REAR_NOZZLE_Z), their
+# mouths at y REAR_NOZZLE_Y (roadster_fx.gd REAR_NOZZLES).
+REAR_NOZZLES_X = (0.16, 0.48)
+REAR_NOZZLE_Z = 0.0
+REAR_NOZZLE_Y = -2.17
 
 
 def lin(points):
@@ -382,8 +389,9 @@ def _details(surf, shell, front, rear, m):
 
 
 def _nozzles(shell, m):
-    """The four thruster nozzles under the sills: a short bare-metal stem out
-    of the floor, a flared bell, a dark throat."""
+    """The four lift nozzles under the sills (a short bare-metal stem out of
+    the floor, a flared bell, a dark throat) and the four boost nozzles
+    across the tail."""
     for (x, y) in NOZZLES:
         for sx in (-1, 1):
             cx = sx * x
@@ -392,6 +400,15 @@ def _nozzles(shell, m):
             bk.tube(shell, m["Trim"], (cx, y, FLOOR - 0.038), (cx, y, FLOOR - 0.044), 0.034, 12)
             # A small black mount where the stem meets the floor.
             bk.box(shell, m["Trim"], (cx, y, FLOOR + 0.005), (0.10, 0.10, 0.02))
+    # The boost nozzles in the tail: a bare-metal lip standing out of the
+    # black band, a dark throat inside it. (Their pipes run on into the
+    # crash beam, so with the rear bumper knocked off they're still on.)
+    y = REAR_NOZZLE_Y
+    for x in REAR_NOZZLES_X:
+        for sx in (-1, 1):
+            cx = sx * x
+            bk.tube(shell, m["Chrome"], (cx, -1.86, REAR_NOZZLE_Z), (cx, y + 0.005, REAR_NOZZLE_Z), 0.06, 14)
+            bk.tube(shell, m["Trim"], (cx, y + 0.015, REAR_NOZZLE_Z), (cx, y, REAR_NOZZLE_Z), 0.046, 14)
 
 
 def _interior(shell, m):
