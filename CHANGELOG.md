@@ -9,6 +9,14 @@ Since 0.12.0, release-please writes the new sections: one bullet per
 add an "Unreleased" heading here; new versions are inserted above the first
 version heading.
 
+## [1.10.0](https://github.com/Fahmula/turbo-town/compare/v1.9.0...v1.10.0) (2026-12-21)
+
+
+### New stuff
+
+* **vehicles:** the flying roadster grabs walls and ceilings when you press LB (the screen tells you when one is close enough), and Y lets go with a soft landing (LB on the way down flies) ([8aca026](https://github.com/Fahmula/turbo-town/commit/8aca0262020c9a9e0d10628540e7218160f38836))
+* **vehicles:** the flying roadster has four boost thrusters in its tail: hold RB (Ctrl) to go much faster, on the road, on walls and in the air (its camera button is now R3) ([8aca026](https://github.com/Fahmula/turbo-town/commit/8aca0262020c9a9e0d10628540e7218160f38836))
+
 ## [1.9.0](https://github.com/Fahmula/turbo-town/compare/v1.8.0...v1.9.0) (2026-12-21)
 
 
