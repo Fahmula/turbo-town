@@ -295,6 +295,14 @@ mats_dish = _alloy((0.90, 0.91, 0.92), 0.38)              # white-ish silver
 mats_facet = _alloy((0.13, 0.135, 0.14), 0.5, metal=0.0)  # black plastic cover
 
 
+def mats_blade6():
+    """Gloss black blades (the Rim: the garage's rim colour paints them) over
+    a light silver disc (the Hub)."""
+    return (bk.material("Tire", (0.11, 0.11, 0.115), rough=0.9),
+            bk.material("Rim", (0.06, 0.062, 0.068), rough=0.22, metal=0.0),
+            bk.material("Hub", (0.80, 0.81, 0.82), rough=0.32, metal=0.7))
+
+
 # Tyres: tyre_<id>(part, tire_m) adds the tyre at its native size.
 
 def tyre_sport(part, tire_m):
@@ -414,6 +422,19 @@ def rim_star5(part, rim_m, hub_m, dark_m=None):
         beam(part, rim_m, [(0.094, 0.05, a, 0.040, 0.038), (0.093, 0.10, a, 0.036, 0.038),
                            (0.091, 0.16, a, 0.030, 0.036), (0.089, 0.224, a, 0.025, 0.034)], chamfer=0.009)
     bk.lathe(part, hub_m, [(0.058, 0.0), (0.058, 0.082), (0.098, 0.088), (0.112, 0.074), (0.1175, 0.045), (0.119, 0.0)], 24)
+
+
+def rim_blade6(part, rim_m, hub_m, dark_m=None):
+    """Hypercar star (the flying roadster's): six straight, flat blades in a
+    star standing proud of a light, nearly flat aero disc that closes the
+    wheel, and a small black centre cap. Closed."""
+    barrel(part, rim_m, [(0.110, 0.243), (0.119, 0.2478), (0.1255, 0.2460), (0.1235, 0.2300), (0.1100, 0.2215)])
+    bk.lathe(part, hub_m, [(0.110, 0.2215), (0.099, 0.2150), (0.094, 0.170), (0.091, 0.090), (0.0905, 0.0)], 28)
+    for k in range(6):
+        a = math.pi / 2 + 2 * math.pi * k / 6
+        beam(part, rim_m, [(0.107, 0.040, a, 0.026, 0.017), (0.105, 0.120, a, 0.019, 0.015),
+                           (0.103, 0.212, a, 0.011, 0.013)], chamfer=0.004)
+    bk.lathe(part, rim_m, [(0.090, 0.050), (0.106, 0.048), (0.112, 0.034), (0.114, 0.0)], 18)
 
 
 def rim_mesh(part, rim_m, hub_m, dark_m=None):
@@ -568,6 +589,7 @@ RIMS = {
     "twist": (rim_twist, STD_W, STD_BEAD, mats_twist),
     "dish": (rim_dish, STD_W, STD_BEAD, mats_dish, True),
     "facet": (rim_facet, STD_W, STD_BEAD, mats_facet, True),
+    "blade6": (rim_blade6, STD_W, STD_BEAD, mats_blade6),
 }
 
 
@@ -657,6 +679,12 @@ def build_facet():
     bk.export([part.to_object(SMOOTH)], "wheel_facet.glb")
 
 
+def build_blade():
+    """Flying roadster: the six-blade aero rim on the low-profile sport tyre
+    (both at the standard fit, so they need no scaling)."""
+    build_combined("wheel_blade.glb", tyre_sport, rim_blade6, mats_blade6)
+
+
 def build_caliper():
     """A two-piston caliper at the top of the disc (+Z, Blender), straddling
     its outer edge, biased toward the outer face so it shows between the
@@ -693,7 +721,7 @@ def build_caliper():
 
 
 BUILDS = {"caliper": build_caliper, "sports": build_sports, "sedan": build_sedan, "steel": build_steel,
-          "offroad": build_offroad, "aero": build_aero, "facet": build_facet}
+          "offroad": build_offroad, "aero": build_aero, "facet": build_facet, "blade": build_blade}
 
 
 if __name__ == "__main__":

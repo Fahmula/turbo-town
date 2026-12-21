@@ -26,6 +26,9 @@ func _enter_tree() -> void:
 	_bind("handbrake", [KEY_SPACE], [JOY_BUTTON_A], [])
 	_bind("horn", [KEY_E], [JOY_BUTTON_LEFT_STICK], [])
 	_bind("toggle_traction_control", [KEY_T], [], [])
+	# The flying roadster's thrusters (on LB, the look-back button: the chase
+	# camera doesn't look back while they're held).
+	_bind("thrusters", [KEY_SHIFT], [JOY_BUTTON_LEFT_SHOULDER], [])
 
 	# On foot (the same keys and sticks as driving: only one is in use at a time)
 	_bind("move_forward", [KEY_W, KEY_UP], [], [[JOY_AXIS_LEFT_Y, -1.0]])

@@ -68,7 +68,7 @@ func reach_distance(point: Vector3) -> float:
 
 
 func is_overturned() -> bool:
-	return vehicle.global_basis.y.y < 0.45
+	return vehicle.global_basis.y.dot(vehicle.surface_up()) < 0.45
 
 
 func in_water() -> bool:

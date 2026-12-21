@@ -355,6 +355,9 @@ func leave_ride() -> bool:
 	if v.linear_velocity.length() > RIDER_EXIT_SPEED:
 		_toast(("Wait until %s stops!" % driver) if driver != "" else "Too fast to get out!")
 		return true
+	if v.exit_block_reason() != "":
+		_toast(("Wait until %s gets back down!" % driver) if driver != "" else v.exit_block_reason())
+		return true
 	var entry := VehicleEntry.of(v)
 	var spot: Variant = entry.find_exit(character, true) if entry else null
 	if spot == null:
@@ -452,6 +455,11 @@ func exit() -> bool:
 		# No getting out of a flying plane: land it first.
 		if player:
 			player.hud.show_toast(("Land the %s first!" % VehicleEntry.in_sentence(plane.display_name)) if not plane.on_ground else "Slow down first!", 2.0)
+		return true
+	var why := vehicle.exit_block_reason()
+	if why != "":
+		if player:
+			player.hud.show_toast(why, 2.0)
 		return true
 	if vehicle is Boat and VehicleEntry.of(vehicle).find_exit(character) == null:
 		# Out at sea: there's nowhere to step off.

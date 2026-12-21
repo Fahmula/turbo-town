@@ -64,12 +64,16 @@ func _physics_process(dt: float) -> void:
 		vehicle.steer_input = 0.0
 		vehicle.horn_input = false
 		vehicle.air_assist_scale = 1.0
+		if vehicle is Roadster:
+			(vehicle as Roadster).thrust_input = false
 		_steer = 0.0
 		return
 	vehicle.throttle_input = input.strength("accelerate")
 	vehicle.brake_input = input.strength("brake")
 	vehicle.handbrake_input = input.pressed("handbrake")
 	vehicle.horn_input = input.pressed("horn")
+	if vehicle is Roadster:
+		(vehicle as Roadster).thrust_input = input.pressed("thrusters")
 	var raw := input.axis("steer_left", "steer_right")
 	if absf(raw) > 0.0 and absf(raw) < 0.99:
 		_steer = raw  # analog stick: use directly

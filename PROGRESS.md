@@ -476,7 +476,7 @@ badges and logo are not.
 
 ---
 
-## Electric pickup (branch `feat/electric-pickup`, not released)
+## Electric pickup (released in 1.5.0)
 
 Right after the SUV, the son asked for a well-known angular electric pickup
 (owner, 2026-11-15). The same owner exception (ART_BIBLE.md §12): its shape,
@@ -642,7 +642,7 @@ your own, and the town feels alive around you.
 
 ---
 
-## Boats (branch `feat/boats`, not released)
+## Boats (released in 1.7.0)
 
 The owner's son wants boats (owner, 2026-11-21: "my son would like to have boats in the game ... or at
 least a boat"). The owner left it to run overnight. It's the "sail anything" in the game's direction (a
@@ -696,7 +696,7 @@ little town where you can drive, fly or sail anything).
 - [ ] Boats in "traffic": a ferry and fishing boats going along the coast
 - [ ] Hiding the sea inside the hull when it digs in hard after a big jump (a depth mask)
 
-## Pedestrians (branch `feat/pedestrians-v2`, not released)
+## Pedestrians (released in 1.8.0)
 
 The owner's son wants pedestrians (owner, 2026-11-27). An earlier attempt
 (`feat/pedestrians`, kept for reference, never merged) cloned the player in
@@ -753,6 +753,60 @@ feel solid and safe, fill the sidewalks and are fun to interact with.
 - [ ] Sitting on benches, waiting at bus stops, walking dogs
 - [ ] Ask for a ride: a pedestrian flags you down and gets in (taxi jobs)
 - [ ] Umbrellas or hurrying when it rains; fewer people at night
+
+## Flying roadster (branch `feat/flying-roadster`, not released)
+
+The owner asked for the famous electric hypercar roadster that's promised to
+fly on cold-gas thrusters, for their son (2026-12-20, with reference photos,
+kept locally): drive on walls, flip over, "much like the real version can
+but also make it work good in game". Unbranded like the electric SUV and
+pickup (ART_BIBLE.md §12 owner exception): in the game it's the "Flying
+Roadster", with an invented diamond badge.
+
+### Done (branch `feat/flying-roadster`, off `main` 1.8.0)
+- [x] Model: `tools/blender/make_roadster.py`, a `LoftBody` matched to the
+      photos: a white blade-nosed wedge with a light bar on the nose, a very
+      raked windscreen, a fastback to a high cut-off tail with a full-width red
+      light bar, a black lower band rising to the back, tight half-octagon
+      arches, black window frames and camera-pod mirrors, a diffuser, four
+      chrome thruster nozzles under the sills, a two-seat cabin (seat fit
+      checked: hands and feet reach, 10 cm headroom). 5.27k Blender vertices
+      (budget 6k)
+- [x] Wheels: a new closed rim, "Blade" (six black beam spokes over a light
+      disc), on the sport tyre: `wheel_blade.glb`, `rim_blade6.glb`, in the
+      garage for every vehicle. The GT Wing and Mega Wing fit it
+      (`make_kits.py`: `roadster_kit.glb`)
+- [x] Walls and ceilings (`Roadster`): drive at a wall with the gas held and
+      it swoops up onto it on a set quarter-ellipse path keeping its speed,
+      drives up it, over the top onto the roof, or into a ceiling and along it
+      upside down; a fan holds it on (it can park on a wall); reverse back
+      down and it rolls round onto the ground. Only real walls (wide and tall,
+      the world layer, not `no_climb`): no climbing posts, kerbs or cars, and
+      a slow bump stays on the ground
+- [x] Thrusters (LB / Shift): lift off (pushing off a wall or a ceiling),
+      hover holding its height, climb, fly forward, turn and bank, come down
+      softly and land; front / back flips and barrel rolls for the stunt
+      score, plus a CEILING RIDE stunt
+- [x] Camera: the chase camera rolls with the surface (the road is always
+      "down" on screen on a wall or a ceiling)
+- [x] Kid-proofing: no "flip your car" hint on a wall, no getting out on a
+      wall or in the air (a toast says why), the help button puts it back on
+      the ground below, clear of the wall
+- [x] Effects and sound: white cold-gas plumes from the four nozzles and lit
+      mist (Low: plumes only; Medium 24, High 48 puffs), a dark jet roar and a
+      whoosh on firing up (`build_audio.py roadster`); its own sound profile
+      (the electric motor pitched up)
+- [x] HUD help, a tip on getting in, a ROADSTER page in the menu's controls
+- [x] Tests: `--roadster` (54 checks: a tower, a canopy, a real city
+      building, thrusters, the controls page), `--parts --vehicles=roadster`,
+      `--seatsheet --vehicles=roadster`, look-dev shots by day and night
+- [ ] Owner review, then the son on the Deck: is climbing walls easy enough
+      to find, are the thrusters easy to fly, is it smooth at Medium?
+
+### Ideas for later (not started)
+- [ ] Butterfly doors that open when you walk up (like the SUV's gull wings)
+- [ ] A "stunt city" corner: half-pipes, a tunnel to drive round the inside of
+- [ ] Thrusters as a boost on the ground (a burst of speed)
 
 ## Backlog
 
@@ -940,3 +994,4 @@ feel solid and safe, fill the sidewalks and are fun to interact with.
 - 2026-11-21 — Boats (`feat/boats` branch): a speedboat that floats, planes and slides, a marina with parked boats
   and a fuel pump, jump ramps on the sea.
 - 2026-11-27 — Pedestrians (branch `feat/pedestrians-v2`): eight townspeople on the city's sidewalks and crossings; say hi, honk, stunts; kid-safe dodges and tumbles.
+- 2026-12-20 — Flying roadster (branch `feat/flying-roadster`): an electric hypercar that drives up walls and across ceilings, then flies away on its thrusters.

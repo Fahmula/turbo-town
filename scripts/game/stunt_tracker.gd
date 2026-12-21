@@ -19,10 +19,14 @@ var vehicle: Vehicle:
 		if vehicle and vehicle.impact.is_connected(_on_impact):
 			vehicle.impact.disconnect(_on_impact)
 			vehicle.vehicle_reset.disconnect(_on_reset)
+			if vehicle is Roadster:
+				(vehicle as Roadster).flight_trick.disconnect(_on_flight_trick)
 		vehicle = v
 		if vehicle:
 			vehicle.impact.connect(_on_impact)
 			vehicle.vehicle_reset.connect(_on_reset)
+			if vehicle is Roadster:
+				(vehicle as Roadster).flight_trick.connect(_on_flight_trick)
 		_reset_air()
 		_end_drift(false)
 var traffic: TrafficManager
@@ -40,6 +44,7 @@ var _loop_pitch := 0.0
 var _loop_air := 0.0
 var _level_time := 0.0
 var _wall_time := 0.0
+var _ceiling_time := 0.0
 var _drift_time := 0.0
 var _drift_points := 0.0
 var _drift_grace := 0.0
@@ -57,7 +62,8 @@ func _physics_process(dt: float) -> void:
 	_track_drift(dt)
 	_track_near_misses(dt)
 	# Bank the combo after a quiet spell (the clock stops in the air and while drifting).
-	if not _combo.is_empty() and not _in_air and _drift_time <= 0.0 and _landing_check < 0.0 and _wall_time <= 0.0:
+	if not _combo.is_empty() and not _in_air and _drift_time <= 0.0 and _landing_check < 0.0 and _wall_time <= 0.0 \
+			and _ceiling_time <= 0.0:
 		_combo_timer -= dt
 		if _combo_timer <= 0.0:
 			_bank()
@@ -118,8 +124,10 @@ func _track_air(dt: float) -> void:
 	var v := vehicle
 	if _landing_check >= 0.0:
 		# Just landed: if it ends up on its roof or side, that's a wipeout.
+		# (Upright is judged against the surface: the roadster can land on a
+		# wall.)
 		_landing_check -= dt
-		if v.global_basis.y.y < 0.3:
+		if v.global_basis.y.dot(v.surface_up()) < 0.3:
 			_landing_check = -1.0
 			_lose("WIPEOUT!")
 	if v.airtime > 0.0:
@@ -142,7 +150,7 @@ func _score_jump() -> void:
 	var flips := int((absf(_rot.x) + 0.7) / TAU)
 	var rolls := int((absf(_rot.z) + 0.7) / TAU)
 	var half_spins := int((absf(_rot.y) + 0.45) / PI)
-	if v.global_basis.y.y < 0.5:
+	if v.global_basis.y.dot(v.surface_up()) < 0.5:
 		if air > 0.8 or flips + rolls > 0:
 			_lose("WIPEOUT!")
 		return
@@ -163,8 +171,16 @@ func _score_jump() -> void:
 		Records.report_flips(flips + rolls)
 	if half_spins > 0:
 		_add("%d SPIN" % (half_spins * 180), 150 * half_spins)
-	if air >= 1.0 and v.global_basis.y.y > 0.95:
+	if air >= 1.0 and v.global_basis.y.dot(v.surface_up()) > 0.95:
 		_add("PERFECT LANDING", 100)
+
+
+## The roadster finished a flip or a roll under thrust.
+func _on_flight_trick(trick_name: String) -> void:
+	if not enabled:
+		return
+	_add(trick_name, 400 if trick_name == "BARREL ROLL" else 500)
+	Records.report_flips(1)
 
 
 # --- Loops and wall rides -----------------------------------------------------
@@ -195,6 +211,14 @@ func _track_loop(dt: float) -> void:
 		if _wall_time > 1.0:
 			_add("WALL RIDE %.1fs" % _wall_time, int(150.0 * _wall_time))
 		_wall_time = 0.0
+	# Ceiling ride: driving upside down on a ceiling (the roadster's fan).
+	var on_ceiling := v.grounded_wheels >= 3 and b.y.y < -0.75 and absf(v.forward_speed) > 4.0
+	if on_ceiling:
+		_ceiling_time += dt
+	elif _ceiling_time > 0.0:
+		if _ceiling_time > 1.0:
+			_add("CEILING RIDE %.1fs" % _ceiling_time, int(250.0 * _ceiling_time))
+		_ceiling_time = 0.0
 
 
 # --- Drift -------------------------------------------------------------------
@@ -266,6 +290,7 @@ func _on_reset() -> void:
 	_reset_air()
 	_loop_pitch = 0.0
 	_wall_time = 0.0
+	_ceiling_time = 0.0
 	_end_drift(false)
 	_near_pending.clear()
 

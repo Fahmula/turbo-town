@@ -860,6 +860,17 @@ exposure, same tonemapper.
     the covered bed and the trapezoid arches. Same limits: no maker's name,
     badge, logo, model name or its marketing words, in the game or anywhere
     in the repo, and an invented badge (a triangle).
+  - **Owner exception (2026-12-20): the flying roadster** may remind you of
+    one well-known electric hypercar roadster that's promised to fly on
+    cold-gas thrusters, because the owner asked for it for their son: the
+    white blade-nosed wedge with a thin light bar, the very raked
+    windscreen, the fastback to a high cut-off tail with a full-width red
+    light bar, the dark lower band rising to the back, six-spoke star rims,
+    and four thruster nozzles under the sills. Same limits: no maker's name,
+    badge, logo, model name or its marketing words, in the game or anywhere
+    in the repo, and an invented badge (a diamond). In the game it's the
+    "Flying Roadster", and what it does (driving up walls and across
+    ceilings, flying on its thrusters) is game fantasy, not the real car's.
 - **Real proportions.** Arch gap 3–5 cm on road cars (today 8 cm), 8–15 cm on
   off-road vehicles. Wheels sit 5–20 mm inside the body sides. Ride height
   realistic for the class.
@@ -888,6 +899,7 @@ docstrings (`tools/blender/make_<vehicle>.py`) hold the full brief.
 | Monster truck (`make_monster.py`) | Retro 80s/90s show truck: boxy regular-cab pickup high on a tube chassis, chrome coil-overs, roll bar, exhaust stacks. |
 | Electric SUV (`make_suv.py`) | Modern electric family SUV (owner exception above): smooth egg-shaped body, no grille (a rounded nose, slim swept headlights, a narrow black intake low down), a windscreen that runs on up into the roof, a high smooth belt, an arched roof falling to a short tailgate with a lip, slim wrap-round tail lights, flush handles, no exhaust. Gull-wing rear doors that fold in two, each with a glass roof panel, meeting on a black spine. Aero "turbine" wheels with red calipers. |
 | Electric pickup (`make_electric_pickup.py`) | Futuristic electric pickup (owner exception above), matched to the owner's reference photos (2026-11-15, kept locally in `reference images/electric-pickup/`): bare brushed stainless steel (`PaintPalette` "Stainless"), flat panels with crisp creases. A triangular side view: the bonnet and a huge windscreen (its base near the front axle) rise in one straight line to a peak over the B pillar, the roof falls in another over a ribbed dark bed cover between wide steel sails to the tailgate. Vertical flat sides with one crease under the windows, upper sides leaning in, wide steel frames over the windows, a black B pillar. A near-vertical steel front face under a full-width running-light bar that wraps round the rounded-off corners, the headlamps a second strip low on the face; a black band and a full-width tail light bar along the tailgate's top. Chunky black cladding that stands off the body: angular trapezoid arch flares, rocker strips, protruding bumpers with a shelf on top wrapping round to the flares (swept along paths, not painted on). Black angular mirrors, no grille, hidden door handles, one long wiper. Black "facet" aero covers (hexagonal centre, six spokes) on all-terrain tyres. Its own straight-lined `LoftBody` section (still the standard 19 points). |
+| Flying roadster (`make_roadster.py`) | Electric hypercar roadster (owner exception above), matched to the owner's reference photos (2026-12-20, kept locally, never committed): a low white wedge with crisp creases. A blade nose with a full-width light bar on its steep top (headlamp pieces and amber ends in it) over a slatted black intake and a splitter; a long low bonnet into a very raked windscreen, black window frames and B pillar, a roof falling in one fastback line to a high cut-off tail. Angular half-octagon arches with thin black lips hugging the tyres, a shoulder shelf, a black lower band from the front arch rising to the rear bumper. The tail: a black band with a full-width red light bar, a plate recess, a black diffuser with four fins and the reverse lamps. Black camera-pod mirrors, flush handles, no grille, no exhaust. Four chrome cold-gas thruster nozzles under the sills behind each wheel (`RoadsterEffects` fires white plumes from them). Black six-spoke "blade" star rims over a light disc on sport tyres. Its own `LoftBody` (the standard 19-point section with a shoulder shelf). |
 | Helicopter (`make_heli.py`) | Generic light utility helicopter: rounded teardrop cabin with a big wrap-round windscreen sweeping up into roof windows, chin windows, two doors a side; turbine cowling and exhaust stack on the roof, short mast, two-blade teetering main rotor; slim tail boom with a stabiliser and endplates, swept fin with the tail rotor on the left; tubular skids on two arched cross tubes. A cheat-line livery (`Stripes`, on by default). |
 | Speedboat (`make_boat.py`) | Generic sport runabout (the kind that pulls water-skiers), asked for by the owner's son (2026-11-21): a deep-V planing hull with a sharp chine and a raked stem; a white bottom, a dark boot stripe along the chine, painted topsides (the garage colour) under a black rub rail and a white gunwale cap; a closed non-skid foredeck with a chrome bow rail and a red/green bow light; a wrap-round windscreen with a chrome top rail; an open cockpit with a helm console on the left (like every vehicle here: the seated figure sits on the left), a passenger console, two cream bucket seats and a rear bench; swim platforms with a ladder either side of a big glossy black outboard with a stripe of the boat's colour, which turns as you steer; an all-round white stern light on a pole. Optional `Stripes`: two sweeping bands along the topsides. |
 | Sport plane (`make_plane.py`) | Generic two-seat aerobatic light plane: low tapered wing with dihedral, side-by-side cockpit under a big bubble canopy, cowled flat four with a two-blade propeller (yellow tips) and spinner, tricycle gear in wheel fairings, swept fin with a dorsal strake. A cheat-line livery (the `Stripes` mesh, on by default for planes). |
@@ -935,7 +947,7 @@ stock wheels. The rules:
 - **Open** rims (`PartsCatalog.RIMS[...]["open"]`) include the brake disc and
   keep the caliper's space clear (x −0.058..+0.016, radius 0.118..0.196 at
   the standard fit); they get a caliper in the chosen colour. Closed rims
-  (steel, beadlock, dish, facet) have no disc and no caliper.
+  (steel, beadlock, dish, facet, blade) have no disc and no caliper.
 - Rim colours follow §13: bare-metal finishes (silver, chrome, gunmetal,
   gold, bronze) are metallic 1, painted ones (black, white, red, blue, lime,
   body colour) metallic 0 with a light clear coat. "Stock" keeps each rim's
@@ -1045,6 +1057,7 @@ are the authority for wheel positions and radii.
 | Pickup | 5.2–5.8 | 1.9–2.05 | 1.8–1.95 | 5.44 × 1.75 h; r 0.40, x ±0.86, axles ±1.60 |
 | Electric SUV | 4.9–5.1 | 1.95–2.0 | 1.65–1.72 | 4.98 × 1.69 h; r 0.37, x ±0.85, axles ±1.48 |
 | Electric pickup | 5.6–5.8 | 2.0–2.05 | 1.75–1.85 | 5.71 × 1.78 h (bumpers included); r 0.44, x ±0.83, axles ±1.88 |
+| Flying roadster | 4.3–4.6 | 1.95–2.05 | 1.15–1.25 | 4.43 × 1.25 h; r 0.37, x ±0.85, axles ±1.375 (arch gap 5 cm) |
 | Box truck | 6.5–8.0 | 2.3–2.5 | 3.2–3.6 | 6.96 × 3.33 h; r 0.45, x ±0.95, axles ±1.90 |
 | City bus | 11–12.5 | 2.5–2.55 | 3.0–3.3 | 8.89 × 3.25 h (shortened for the town's streets); r 0.50, x ±1.00, axles ±2.20 |
 | Buggy | fictional | | | 3.85 × 1.82 h (cage); r 0.42, x ±0.92, axles ±1.25 |
@@ -1826,6 +1839,7 @@ needs the owner's OK (it's another download).
 | Debris | detached parts as rigid bodies | real parts in their own materials |
 | Water splash | a boat landing from a jump (`BoatEffects`) | white droplets all round the hull, ≤ 40, lit per vertex; a car hitting the water still has none (future) |
 | Boat wake | a ribbon on the sea behind the transom (`BoatEffects`, `boat_wake.gdshader`, since 2026-11-21) | one draw call, rebuilt each frame from ≤ 90 points laid every 1.3 m; each point widens with age (the ~19.5° V of a real wake) and fades over 7 s. Foam from the sea's foam texture: broken arms along the edges, white water churned up right behind the boat (gone in ~1 s), a faint lace down the middle. Alpha blended, `render_priority` 1 (after the sea), lit. Same on every quality level |
+| Thruster plumes | the flying roadster's four cold-gas thrusters (`RoadsterEffects`, `roadster_plume.gdshader`, since 2026-12-20) | four soft white cones under the sill nozzles, one mesh (one draw call), 0.35–2.1 m long with the thrust plus 1 m in a burst (lift-off, pushing off a wall); lit like mist, densest just under the nozzle and fading toward the end and the silhouette, bands of denser gas rushing down them. Plus lit puffs left hanging behind: none on Low, 24 on Medium, 48 on High and Ultra, only within 80 m of a camera. Hidden when the thrusters are off |
 | Boat spray | bow spray, prop wash, a rooster tail (`BoatEffects`) | small lit droplets (0.3–0.4 m quads, alpha 0.9) peeling off both sides of the hull above 7 m/s, foam boiling behind the motor under throttle, a plume thrown up behind it flat out; ≤ 40 per emitter, half on Low; only within 90 m of a camera |
 | Rain | streaks round each player's camera (`RainFx`, `rain.gdshader`, since 2026-10-24) | GPU particles in a 28 × 16 × 28 m box that follows the camera (pushed up to 21 m ahead while moving), falling at 10 m/s (slanted by the wind in a storm); 2,500 / 4,000 / 6,000 / 9,000 drops on Low / Medium / High / Ultra. A thin quad per drop, 0.9 m × 12 mm, widening to stay ~1 px across far away (fading by as much), faded out within 2.5 m (the hood camera) and beyond 11-17 m. Lit: ambient plus a glint toward lights behind the drop. Off under a roof (a ray down from 60 m above the camera). |
 | Tyre spray | grey mist behind the rear wheels on a wet road | above 8 m/s, within 70 m of a camera, ≤ 24 per wheel, lit per vertex, `#DCE0E6` at alpha 0.22; replaces dirt dust when wet |
@@ -2650,6 +2664,14 @@ readable, kid-friendly (crashes are big and fun, never scary).
   is a soft two-note chime (`synth.electric_start`). The car horn.
 - **The electric pickup:** the SUV's motor set pitched down (`rpm_scale`
   0.8) for a deeper whine, 1 dB louder, and the car horn at 0.86 pitch.
+- **The flying roadster** (2026-12-20): the SUV's motor set pitched up
+  (`rpm_scale` 1.1) for a keener whine, and the car horn at 1.08 pitch.
+  Its thrusters are their own layer (`RoadsterEffects`, through the car's
+  Engine bus, `build_audio.py roadster`): a full, dark jet roar with a fast
+  flutter (`synth.thruster`: its body round 350-800 Hz for the Deck's
+  speakers, nothing above ~1.6 kHz: no hiss), louder and a little higher
+  with the thrust, and a soft thump into a whoosh when they fire up
+  (`synth.thruster_burst`).
 - **The helicopter:** a synthesised turboshaft (`synth.turbine` at 1,500 /
   3,000 / 6,000 rpm: compressor whine at rpm × 0.55 Hz, gearbox tone,
   combustion roar growing with rpm, a high hiss; `synth.turbine_start`, a
