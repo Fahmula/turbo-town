@@ -9,6 +9,16 @@ Since 0.12.0, release-please writes the new sections: one bullet per
 add an "Unreleased" heading here; new versions are inserted above the first
 version heading.
 
+## [1.9.0](https://github.com/Fahmula/turbo-town/compare/v1.8.0...v1.9.0) (2026-12-21)
+
+
+### New stuff
+
+* **garage:** a new Blade rim for every vehicle ([de421a6](https://github.com/Fahmula/turbo-town/commit/de421a6e0a329b669ff1f71c11d89a46e1b25bb5))
+* **stunts:** flips, barrel rolls and ceiling rides in the Flying Roadster score as stunts ([de421a6](https://github.com/Fahmula/turbo-town/commit/de421a6e0a329b669ff1f71c11d89a46e1b25bb5))
+* **vehicles:** a Flying Roadster in the garage that drives up walls, over roofs and upside down along ceilings ([de421a6](https://github.com/Fahmula/turbo-town/commit/de421a6e0a329b669ff1f71c11d89a46e1b25bb5))
+* **vehicles:** the Flying Roadster flies on thrusters (LB / Shift), holds its height and lands softly ([de421a6](https://github.com/Fahmula/turbo-town/commit/de421a6e0a329b669ff1f71c11d89a46e1b25bb5))
+
 ## [1.8.0](https://github.com/Fahmula/turbo-town/compare/v1.7.0...v1.8.0) (2026-11-28)
 
 
